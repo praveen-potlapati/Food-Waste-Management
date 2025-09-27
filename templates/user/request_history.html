@@ -1,0 +1,386 @@
+<style>
+    /* Animation and interactive styles */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+        100% { transform: scale(1); }
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    
+    .request-row {
+        animation: fadeIn 0.5s ease-out;
+        transition: all 0.3s ease;
+    }
+    
+    .request-row:hover {
+        background-color: rgba(0, 123, 255, 0.05) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .badge {
+        transition: all 0.3s ease;
+        font-size: 0.85em;
+        padding: 0.5em 0.8em;
+    }
+    
+    .btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        border-radius: 100%;
+        transform: scale(1, 1) translate(-50%);
+        transform-origin: 50% 50%;
+    }
+    
+    .btn:hover:after {
+        animation: ripple 1s ease-out;
+    }
+    
+    @keyframes ripple {
+        0% {
+            transform: scale(0, 0);
+            opacity: 1;
+        }
+        20% {
+            transform: scale(25, 25);
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+            transform: scale(40, 40);
+        }
+    }
+    
+    .table-hover tbody tr {
+        cursor: pointer;
+    }
+    
+    .status-cell {
+        position: relative;
+    }
+    
+    .tooltip-inner {
+        max-width: 250px;
+        text-align: left;
+    }
+    
+    .empty-state {
+        animation: pulse 2s infinite ease-in-out;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        border: 2px solid #dee2e6;
+        border-radius: 20px;
+        padding: 0.25rem 1rem;
+        background: white;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-btn:hover, .filter-btn.active {
+        border-color: #0d6efd;
+        background-color: #0d6efd;
+        color: white;
+    }
+    
+    .search-box {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+    
+    .search-box input {
+        border-radius: 20px;
+        padding-left: 2.5rem;
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    /* Shake animation for cancel button */
+    .btn-outline-danger:hover {
+        animation: shake 0.5s;
+    }
+</style>
+
+{% extends "layout_app.html" %}
+{% block content %}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Request History</h2>
+        <a href="{{ url_for('recipient_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Filter and Search Section -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Filter Requests</h5>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Requests</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="approved">Approved</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="rejected">Rejected/Cancelled</button>
+            </div>
+            
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="requestSearch" class="form-control" placeholder="Search by food item or donor...">
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Food Item</th>
+                            <th>Donor</th>
+                            <th>Date Requested</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTable">
+                        {% for request in requests %}
+                        <tr class="request-row" data-status="{{ request.status }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-utensils text-primary me-2"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-2">
+                                        <strong>{{ request.food_name }}</strong>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-user text-secondary me-2"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-2">
+                                        {{ request.donor_name }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-primary">{{ request.requested_at.strftime('%d %b %Y') }}</div>
+                                <div class="text-muted small">{{ request.requested_at.strftime('%I:%M %p') }}</div>
+                            </td>
+                            <td class="status-cell">
+                                <span class="badge rounded-pill
+                                    {% if request.status == 'completed' %} bg-success
+                                    {% elif request.status == 'approved' %} bg-primary
+                                    {% elif request.status == 'pending' %} bg-warning text-dark
+                                    {% elif request.status == 'rejected' or request.status == 'cancelled' %} bg-danger
+                                    {% else %} bg-secondary {% endif %}">
+                                    {{ request.status|capitalize }}
+                                </span>
+
+                                {% if request.status == 'rejected' and request.rejection_reason %}
+                                <div class="text-muted small mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                    title="{{ request.rejection_reason }}">
+                                    <i class="fas fa-info-circle me-1"></i> See Reason
+                                </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+                                {% if request.status == 'completed' and not request.feedback_given %}
+                                <a href="{{ url_for('provide_feedback', request_id=request.request_id) }}"
+                                    class="btn btn-sm btn-info">
+                                    <i class="fas fa-star me-1"></i> Feedback
+                                </a>
+
+                                {% elif request.status == 'approved' %}
+                                <a href="{{ url_for('mark_as_received', request_id=request.request_id) }}"
+                                    class="btn btn-sm btn-success">
+                                    <i class="fas fa-check me-1"></i> Received
+                                </a>
+
+                                {% elif request.status in ['pending'] %}
+                                <a href="#" class="btn btn-sm btn-outline-danger cancel-btn"
+                                    data-request-id="{{ request.request_id }}">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+
+                                {% else %}
+                                <span class="text-muted small">No actions available</span>
+                                {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 empty-state">
+                                <i class="fas fa-inbox display-4 text-muted mb-3"></i>
+                                <p class="mb-0">You haven't made any requests yet.</p>
+                                <a href="{{ url_for('browse_donations') }}" class="btn btn-primary mt-3">
+                                    <i class="fas fa-utensils me-2"></i>Find Food to Request
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Filter functionality
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const requestRows = document.querySelectorAll('.request-row');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                // Filter rows
+                requestRows.forEach(row => {
+                    if (filter === 'all') {
+                        row.style.display = '';
+                    } else {
+                        if (row.getAttribute('data-status') === filter) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+        
+        // Search functionality
+        const searchInput = document.getElementById('requestSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const searchText = this.value.toLowerCase();
+                
+                requestRows.forEach(row => {
+                    const foodItem = row.cells[0].textContent.toLowerCase();
+                    const donor = row.cells[1].textContent.toLowerCase();
+                    
+                    if (foodItem.includes(searchText) || donor.includes(searchText)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Replace your entire ".cancel-btn" event listener with this new one
+
+document.querySelectorAll('.cancel-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        const requestId = this.getAttribute('data-request-id');
+        const row = this.closest('.request-row'); // Find the table row
+
+        // Use a more modern confirmation dialog like SweetAlert2 if you can,
+        // but window.confirm is fine for now.
+        if (confirm('Are you sure you want to cancel this request?')) {
+            const originalButtonHTML = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Cancelling...';
+            this.classList.add('disabled');
+
+            fetch('/api/cancel_request', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // If you use CSRF protection, you'd add the token here
+                },
+                body: JSON.stringify({ request_id: requestId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // --- Update the UI without reloading the page! ---
+                    const statusCell = row.querySelector('.status-cell');
+                    statusCell.innerHTML = '<span class="badge rounded-pill bg-danger">Cancelled</span>';
+                    
+                    // Remove the cancel button
+                    this.parentElement.innerHTML = '<span class="text-muted small">Cancelled by you</span>';
+                } else {
+                    alert('Error: ' + data.message); // Show an error message
+                    // Restore the button on failure
+                    this.innerHTML = originalButtonHTML;
+                    this.classList.remove('disabled');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('A network error occurred. Please try again.');
+                // Restore the button on failure
+                this.innerHTML = originalButtonHTML;
+                this.classList.remove('disabled');
+            });
+        }
+    });
+});
+        
+        // Add animation to table rows on load
+        requestRows.forEach((row, index) => {
+            row.style.animationDelay = `${index * 0.05}s`;
+        });
+    });
+</script>
+{% endblock %}

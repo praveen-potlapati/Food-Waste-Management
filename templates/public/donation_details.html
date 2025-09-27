@@ -1,0 +1,46 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Donation Details{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-7">
+            <h2>{{ donation.food_name }}</h2>
+            <p class="text-muted">Donated by: <strong>{{ donation.donor_name }}</strong> on {{ donation.created_at.strftime('%d %b %Y') }}</p>
+            <hr>
+            
+            <h4>Details</h4>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Category:</strong> {{ donation.category }}</li>
+                <li class="list-group-item"><strong>Quantity:</strong> {{ donation.quantity }}</li>
+                <li class="list-group-item"><strong>Best Before:</strong> {{ donation.expiry_date.strftime('%d %b %Y') if donation.expiry_date else 'N/A' }}</li>
+                <li class="list-group-item"><strong>Description:</strong> {{ donation.description }}</li>
+                <li class="list-group-item"><strong>Pickup Address:</strong> {{ donation.pickup_address }}</li>
+                <li class="list-group-item"><strong>Status:</strong> <span class="badge bg-info">{{ donation.status|capitalize }}</span></li>
+            </ul>
+
+            <!-- Action Button for Recipient -->
+            {% if 'recipient' in session.roles and donation.status == 'approved' %}
+            <div class="mt-4">
+                <a href="{{ url_for('request_donation', donation_id=donation.id) }}" class="btn btn-success btn-lg">Request This Donation</a>
+            </div>
+            {% endif %}
+
+        </div>
+        <div class="col-md-5">
+            <h4>Donation Image</h4>
+            {% if donation.image_filename %}
+                <!-- ========================================================== -->
+                <!-- THE FIX IS HERE: Changed 'uploaded_file' to the correct endpoint name -->
+                <!-- ========================================================== -->
+                <img src="{{ url_for('uploaded_donation_file', filename=donation.image_filename) }}" alt="{{ donation.food_name }}" class="img-fluid rounded shadow">
+            {% else %}
+                <div class="text-center p-5 bg-light rounded d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <p class="text-muted mb-0">No image was provided.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

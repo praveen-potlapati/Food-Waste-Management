@@ -1,0 +1,284 @@
+{% extends "layout_public.html" %}
+
+{% block title %}Save Food, Serve People{% endblock %}
+
+{% block hero %}
+<header class="hero-section-new text-center">
+    <div class="container">
+        <!-- Image at the top -->
+        <div class="hero-image mb-4">
+        </div>
+
+        <!-- Heading -->
+        <div class="hero-headline">
+
+            <h3 class="display-4 fw-bolder">
+                SAVE FOOD, SERVE PEOPLE
+            </h3>
+
+            <p class="lead">A community platform connecting surplus
+                food with those who need it most.
+            </p>
+        </div>
+
+        <!-- Buttons -->
+        <div class="hero-cta-wrapper mt-4">
+            <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg px-5 py-3 me-sm-3 mb-3 mb-sm-0">
+                <i class="fas fa-hands-helping me-2"></i> Become a Donor
+            </a>
+            <a href="{{ url_for('browse_donations') }}" class="btn btn-outline-light btn-lg px-5 py-3">
+                <i class="fas fa-utensils me-2"></i> Find Food
+            </a>
+        </div>
+
+        <!-- Impact Stat Cards inside the Hero -->
+        <div class="hero-stats-wrapper mt-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="hero-stat-card">
+                        <div class="stat-value">{{ stats.food_saved_kg }} kg</div>
+                        <div class="stat-label">Food Saved</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="hero-stat-card">
+                        <div class="stat-value">{{ stats.donors }}</div>
+                        <div class="stat-label">Active Donors</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="hero-stat-card">
+                        <div class="stat-value">{{ stats.recipients }}</div>
+                        <div class="stat-label">Active Recipients</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+{% endblock hero %}
+
+
+{% block content %}
+<!-- Programs Section -->
+<section id="programs" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Programs</h2>
+        <div class="row">
+            <!-- Program 1 -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card program-card h-100">
+                    <div class="card-body text-center">
+                        <div class="program-icon"><i class="fas fa-utensils"></i></div>
+                        <h5 class="card-title mt-3">Restaurant Rescue</h5>
+                        <p class="card-text">We partner with local restaurants to rescue delicious, unsold food
+                            at the end of the day, turning potential waste into valuable meals for the
+                            community.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Program 2 -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card program-card h-100">
+                    <div class="card-body text-center">
+                        <div class="program-icon"><i class="fas fa-calendar-check"></i></div>
+                        <h5 class="card-title mt-3">Event Surplus</h5>
+                        <p class="card-text">From weddings to corporate events, we provide a simple way for
+                            organizers to donate leftover catered food, ensuring no celebration ends in waste.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- Program 3 -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card program-card h-100">
+                    <div class="card-body text-center">
+                        <div class="program-icon"><i class="fas fa-store"></i></div>
+                        <h5 class="card-title mt-3">Grocery Gleaning</h5>
+                        <p class="card-text">Our partnerships with grocery stores help redirect near-expiry but
+                            perfectly good produce and packaged goods from landfills to families in need.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Carousel Section (Added after programs) -->
+<section id="impact-carousel" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Impact</h2>
+        <div id="impactCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#impactCarousel" data-bs-slide-to="0" class="active"
+                    aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#impactCarousel" data-bs-slide-to="1"
+                    aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#impactCarousel" data-bs-slide-to="2"
+                    aria-label="Slide 3"></button>
+                <button type="button" data-bs-target="#impactCarousel" data-bs-slide-to="3"
+                    aria-label="Slide 4"></button>
+                <button type="button" data-bs-target="#impactCarousel" data-bs-slide-to="4"
+                    aria-label="Slide 5"></button>
+            </div>
+            <div class="carousel-inner rounded shadow">
+                <div class="carousel-item active">
+                    <img src="../static/images/p2.jpg" class="d-block w-100" alt="Community helping"
+                        style="height: 400px; object-fit: cover;">
+                    <!-- <div class="carousel-caption">
+                        <h5>Community Impact</h5>
+                        <p>Together we've saved over {{ stats.food_saved_kg }} kg of food from going to waste</p>
+                    </div> -->
+                </div>
+                <div class="carousel-item">
+                    <img src="../static/images/p1.jpg" class="d-block w-100" alt="Food donation"
+                        style="height: 400px; object-fit: cover;">
+
+                </div>
+                <div class="carousel-item">
+                    <img src="../static/images/p3.jpg" class="d-block w-100" alt="Volunteers"
+                        style="height: 400px; object-fit: cover;">
+
+                </div>
+                <div class="carousel-item">
+                    <img src="../static/images/p4.jpg" class="d-block w-100" alt="Volunteers"
+                        style="height: 400px; object-fit: cover;">
+
+                </div>
+                <div class="carousel-item">
+                    <img src="../static/images/p5.jpg" class="d-block w-100" alt="Volunteers"
+                        style="height: 400px; object-fit: cover;">
+
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#impactCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#impactCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- "Live Available Donations" section -->
+<!-- In templates/index.html -->
+
+<!-- Community Map Section -->
+<section id="map-section" class="py-5 mt-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Live Available Donations</h2>
+        <div class="row">
+            <!-- List of Donations -->
+            <div class="col-lg-6">
+                <p class="text-muted">Here's a live look at food available right now. Hover over an item to see it on
+                    the map!</p>
+                <div class="list-group" style="max-height: 450px; overflow-y: auto;">
+                    {% for donation in donations %}
+                    <a href="{{ url_for('login') }}" class="list-group-item list-group-item-action donation-item"
+                        data-lat="{{ donation.lat }}" data-lng="{{ donation.lng }}" data-id="{{ donation.id }}">
+
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">{{ donation.name }}</h5>
+                        </div>
+
+                        <!-- ========================================================== -->
+                        <!-- THE FIX IS HERE: Adding the location to the list item -->
+                        <!-- ========================================================== -->
+                        <p class="mb-1">
+                            <strong>Quantity:</strong> {{ donation.quantity }}
+                        </p>
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt me-1"></i>
+                            <!-- Logic to display just the city for a cleaner look -->
+                            {{ donation.pickup_address.split(',')[-2]|trim if donation.pickup_address.count(',') > 1
+                            else donation.pickup_address }}
+                        </small>
+
+                    </a>
+                    {% else %}
+                    <div class="list-group-item">
+                        <p class="text-center mb-0">No donations are currently available. Check back soon!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <!-- Map -->
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <div id="hotspot-map" class="shadow rounded" style="height: 450px;"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Map Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const donations = {{ donations| tojson
+    }};
+    const map = L.map('hotspot-map');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const markers = {}; // Store markers by donation ID
+    let initialBounds = null; // Variable to store the initial map view
+
+    if (donations.length > 0) {
+        const markerObjects = [];
+        donations.forEach(d => {
+            if (d.lat && d.lng) {
+                const marker = L.marker([d.lat, d.lng])
+                    .bindPopup(`<b>${d.name}</b><br><a href="/login">Login to request</a>`);
+                markerObjects.push(marker);
+                markers[d.id] = marker; // Store marker by its ID
+            }
+        });
+
+        const featureGroup = L.featureGroup(markerObjects).addTo(map);
+        map.fitBounds(featureGroup.getBounds().pad(0.1));
+
+        // Store the initial bounds after fitting
+        initialBounds = featureGroup.getBounds().pad(0.1);
+
+    } else {
+        map.setView([20.5937, 78.9629], 5);
+    }
+
+    // Add interactivity: highlight marker when hovering over list item
+    document.querySelectorAll('.donation-item').forEach(item => {
+        // MOUSEOVER event (zoom in)
+        item.addEventListener('mouseover', function () {
+            const lat = this.dataset.lat;
+            const lng = this.dataset.lng;
+            const donationId = this.dataset.id;
+
+            map.flyTo([lat, lng], 14); // Zoom in on the marker
+
+            if (markers[donationId]) {
+                markers[donationId].openPopup();
+            }
+        });
+
+        // MOUSEOUT event listener to reset the view
+        item.addEventListener('mouseout', function () {
+            const donationId = this.dataset.id;
+
+            // Close the specific popup
+            if (markers[donationId]) {
+                markers[donationId].closePopup();
+            }
+
+            // Reset the map view to show all markers again, if bounds were set
+            if (initialBounds) {
+                map.flyToBounds(initialBounds);
+            }
+        });
+    });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,66 @@
+<!-- templates/user/donation_form.html -->
+{% extends "layout_app.html" %}
+
+{% block title %}Make a New Donation{% endblock %}
+
+{% block content %}
+<h2>Make a New Donation</h2>
+<hr>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <!-- THE CRITICAL ENCTYPE ATTRIBUTE IS HERE -->
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="mb-3">
+                <label for="food_name" class="form-label">Food Item / Name</label>
+                <input type="text" class="form-control" id="food_name" name="food_name" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="quantity" class="form-label">Quantity</label>
+                    <input type="text" class="form-control" id="quantity" name="quantity"
+                        placeholder="e.g., 10 kg, 20 meals" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="expiry_date" class="form-label">Best Before / Expiry Date</label>
+                    <input type="date" class="form-control" id="expiry_date" name="expiry_date">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Food Category</label>
+                <select class="form-select" id="category" name="category" required>
+                    <option value="">-- Select a Category --</option>
+                    <option value="Cooked Meal">Cooked Meal</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+                    <option value="Bakery">Bakery Products</option>
+                    <option value="Dairy">Dairy Products</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="pickup_address" class="form-label">Pickup Address</label>
+                <textarea class="form-control" id="pickup_address" name="pickup_address" rows="2" required></textarea>
+            </div>
+
+            <!-- In templates/user/donation_form.html -->
+            <div class="mb-3">
+                <label for="food_image" class="form-label">Upload an Image</label>
+                <input class="form-control" type="file" id="food_image" name="food_image" accept="image/*">
+                <small class="form-text text-muted">A clear picture is highly recommended.</small>
+            </div>
+
+            <button type="submit" class="btn btn-success">Submit for Approval</button>
+            <a href="{{ url_for('donor_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

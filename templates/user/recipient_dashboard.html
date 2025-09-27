@@ -1,0 +1,225 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Recipient Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Recipient Dashboard</h1>
+    <div>
+        <a href="{{ url_for('request_history') }}" class="btn btn-outline-secondary">View History</a>
+        <a href="{{ url_for('browse_donations') }}" class="btn btn-primary">Browse Food</a>
+        <!-- Add the Emergency Request button here for completeness -->
+        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#emergencyRequestModal">
+            <i class="fas fa-exclamation-triangle"></i> Emergency Request
+        </button>
+    </div>
+</div>
+<hr>
+<div class="row">
+    <!-- Left Column -->
+    <div class="col-lg-5 d-flex flex-column">
+        <!-- Stat Card -->
+        <div class="card shadow-sm mb-4 h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title text-muted">Available Food Nearby (50km)</h5>
+                <p class="card-text display-4 fw-bold text-primary">{{ available_food_count }}</p>
+            </div>
+        </div>
+
+        <!-- Chart Card -->
+        <div class="card shadow-sm mb-4 h-100">
+            <div class="card-header">Food Categories You've Received</div>
+            <div class="card-body d-flex justify-content-center align-items-center" style="position: relative; min-height: 250px;">
+                <canvas id="categoryPieChart" style="max-width: 250px; max-height: 250px;"></canvas>
+                {% if not dashboard_data.food_categories_received or not dashboard_data.food_categories_received.labels %}
+                <p class="text-muted no-data-message">No category data yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-7 d-flex flex-column">
+        <!-- Food Requests -->
+        <div class="card shadow-sm mb-4 h-100">
+            <div class="card-header">Your Food Requests (Last 30 Days)</div>
+            <div class="card-body" style="position: relative; min-height: 300px;">
+                <canvas id="foodRequestsChart"></canvas>
+                {% if not dashboard_data.food_requests_trend or not dashboard_data.food_requests_trend.labels %}
+                <p class="text-muted text-center p-5 no-data-message">No recent requests to display.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Nearby Donations -->
+        <div class="card shadow-sm mb-4 h-100">
+            <div class="card-header">Map of Nearby Donations</div>
+            <div class="card-body p-0">
+                {% if dashboard_data.nearby_donations %}
+                <div id="nearbyDonationsMap" style="height: 300px;"></div>
+                {% else %}
+                <p class="text-muted text-center p-5">No nearby donations found. Ensure your address is up to date in your profile.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Emergency Request Modal -->
+<div class="modal fade" id="emergencyRequestModal" tabindex="-1" aria-labelledby="emergencyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="emergencyModalLabel">Emergency Food Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('emergency_request') }}" method="POST">
+                <div class="modal-body">
+                    <p>This feature is for <strong>urgent, immediate needs only</strong>. Admins will be notified instantly.</p>
+                    <div class="mb-3">
+                        <label for="emergency_description" class="form-label">Briefly describe your need:</label>
+                        <textarea class="form-control" id="emergency_description" name="description" rows="3" required placeholder="e.g., Cooked meals for a family of 4, baby formula, etc."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Submit Urgent Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- In templates/user/recipient_dashboard.html -->
+
+        <!-- Map: Changed from Nearby Donations to Nearby Donors -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">Map of Nearby Donors</div>
+            <div class="card-body p-0">
+                {% if dashboard_data.nearby_donors %}
+                <div id="nearbyDonorsMap" style="height: 300px;"></div>
+                {% else %}
+                <p class="text-muted text-center p-5">No nearby donors found. We are expanding our network!</p>
+                {% endif %}
+            </div>
+        </div>
+
+<!-- In the <script> block at the bottom -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dashboardData = {{ dashboard_data|tojson }};
+
+    // ... (Your chart initialization code remains the same) ...
+
+    // 3. Nearby Donors Map
+    const mapElement = document.getElementById('nearbyDonorsMap');
+    if (mapElement && dashboardData.nearby_donors && dashboard_data.nearby_donors.length > 0) {
+        const map = L.map('nearbyDonorsMap');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        const donorIcon = new L.Icon({ // Use a green icon for donors
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+        });
+
+        const markers = [];
+        dashboard_data.nearby_donors.forEach(donor => {
+            if (donor.latitude && donor.longitude) {
+                const marker = L.marker([donor.latitude, donor.longitude], { icon: donorIcon })
+                                .bindPopup(`<b>Donor:</b> ${donor.username}`);
+                markers.push(marker);
+            }
+        });
+        
+        const featureGroup = L.featureGroup(markers).addTo(map);
+        map.fitBounds(featureGroup.getBounds().pad(0.5));
+    }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dashboardData = {{ dashboard_data|tojson }};
+    let map = null;
+    let pieChart = null;
+    let lineChart = null;
+
+    // --- 1. Food Requests (Line Chart) ---
+    const lineCtx = document.getElementById('foodRequestsChart');
+    if (lineCtx && dashboardData.food_requests_trend && dashboardData.food_requests_trend.labels.length > 0) {
+        // Hide the "no data" message if data exists
+        document.querySelector('#foodRequestsChart + .no-data-message')?.remove();
+        lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: dashboardData.food_requests_trend.labels,
+                datasets: [{
+                    label: 'Requests Made',
+                    data: dashboardData.food_requests_trend.data,
+                    borderColor: 'rgba(255, 191, 0, 1)',
+                    backgroundColor: 'rgba(255, 191, 0, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    // --- 2. Food Categories (Pie Chart) ---
+    const pieCtx = document.getElementById('categoryPieChart');
+    if (pieCtx && dashboardData.food_categories_received && dashboardData.food_categories_received.labels.length > 0) {
+        // Hide the "no data" message if data exists
+        document.querySelector('#categoryPieChart + .no-data-message')?.remove();
+        pieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: dashboardData.food_categories_received.labels,
+                datasets: [{
+                    data: dashboardData.food_categories_received.data,
+                    backgroundColor: ['#046307', '#FFBF00', '#36a2eb', '#ff6384', '#9966ff', '#ff9f40'],
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    // --- 3. Nearby Donations Map ---
+    const mapElement = document.getElementById('nearbyDonationsMap');
+    if (mapElement && dashboardData.nearby_donations && dashboardData.nearby_donations.length > 0) {
+        map = L.map('nearbyDonationsMap');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        const redIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+        });
+
+        const markers = [];
+        dashboardData.nearby_donations.forEach(donation => {
+            if (donation.latitude && donation.longitude) {
+                const marker = L.marker([donation.latitude, donation.longitude], { icon: redIcon })
+                                .bindPopup(`<b>${donation.food_name}</b>`);
+                markers.push(marker);
+            }
+        });
+        
+        const featureGroup = L.featureGroup(markers).addTo(map);
+        map.fitBounds(featureGroup.getBounds().pad(0.5));
+    }
+
+    // --- 4. Resize handler for map and charts ---
+    const menuToggle = document.getElementById("menu-toggle");
+    if (menuToggle) {
+        menuToggle.addEventListener("click", function() {
+            setTimeout(function() {
+                if (map) map.invalidateSize();
+                if (pieChart) pieChart.resize();
+                if (lineChart) lineChart.resize();
+            }, 260); 
+        });
+    }
+});
+</script>
+{% endblock %}

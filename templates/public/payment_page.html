@@ -1,0 +1,25 @@
+{% extends "layout_public.html" %}
+{% block content %}
+<div class="pt-5 text-center">
+    <h3>Complete Your Donation</h3>
+    <p>Click the button below to securely complete your donation of ₹{{ order.amount / 100 }}.</p>
+    
+    <!-- The Razorpay button will be created here -->
+    <form id="razorpay-form">
+        <script src="https://checkout.razorpay.com/v1/checkout.js"
+                data-key="{{ key_id }}"
+                data-amount="{{ order.amount }}"
+                data-currency="{{ order.currency }}"
+                data-order_id="{{ order.id }}"
+                data-buttontext="Pay Securely"
+                data-name="FoodSaver"
+                data-description="Logistics Donation"
+                data-image="https://example.com/your_logo.png"
+                data-prefill.name="Generous Donor"
+                data-prefill.email="donor@example.com"
+                data-theme.color="#046307">
+        </script>
+        <input type="hidden" custom="Hidden Element" name="hidden">
+    </form>
+</div>
+{% endblock %}

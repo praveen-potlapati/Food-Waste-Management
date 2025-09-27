@@ -1,0 +1,28 @@
+# Python virtual environments
+venv/
+env/
+flask_venv/
+
+# Python cache
+*.pyc
+__pycache__/
+
+# Flask-specific
+instance/
+*.db
+migrations/
+
+# User-uploaded files
+uploads/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+.vscode/
+
+# Environment variables file - DO NOT TRACK
+.env
+Food-Saver/.env

@@ -1,0 +1,24 @@
+<!-- This is the complete and correct content for this file -->
+<div class="modal fade" id="blockUserModal-{{ user.id }}" tabindex="-1" aria-labelledby="blockUserModalLabel-{{ user.id }}" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="blockUserModalLabel-{{ user.id }}">Block User: {{ user.username }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('block_user', user_id=user.id) }}" method="POST">
+        <div class="modal-body">
+            <p>Please provide a reason for blocking this user. This reason will be visible to them if they try to log in.</p>
+            <div class="mb-3">
+                <label for="block_reason-{{ user.id }}" class="form-label">Reason for Blocking</label>
+                <textarea class="form-control" id="block_reason-{{ user.id }}" name="block_reason" rows="3" required></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Confirm Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

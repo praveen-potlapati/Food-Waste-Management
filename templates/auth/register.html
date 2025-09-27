@@ -1,0 +1,268 @@
+{% extends "layout_public.html" %}
+
+{% block title %}Register - FoodSaver{% endblock %}
+<style>
+    input{
+        background-color: #f1f505;
+    }
+</style>
+{% block content %}
+<div class="pt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg registration-card">
+                <div class="card-header bg-success text-white text-center">
+                    <h2 class="mb-0">Create Your Account</h2>
+                </div>
+                
+                <!-- PROGRESS BAR -->
+                <div class="progress" style="height: 10px; border-radius: 0;">
+                    <div id="registration-progress" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+
+                <div class="card-body p-4">
+                    <form id="registration-form" method="POST" action="{{ url_for('register') }}" enctype="multipart/form-data">
+                        
+                        <fieldset class="form-step">
+                            <legend class="h5 mb-3">Personal Information</legend>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="full_name" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="full_name" name="full_name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="username" name="username" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone_number" class="form-label">Phone Number (Optional)</label>
+                                    <input type="tel" class="form-control" id="phone_number" name="phone_number">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="form-step">
+                            <legend class="h5 mb-3 mt-4">Profile & Verification</legend>
+                            <div class="row align-items-center">
+                                <div class="col-md-6 mb-3">
+                                    <label for="profile_pic" class="form-label">Profile Picture (Optional)</label>
+                                    <input class="form-control" type="file" id="profile_pic" name="profile_pic" accept="image/*">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="license_pic" class="form-label">Identity Proof</label>
+                                    <input class="form-control" type="file" id="license_pic" name="license_pic" accept="image/*,.pdf" required>
+                                    <small class="form-text text-muted">For admin verification only.</small>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="form-step">
+                            <legend class="h5 mb-3 mt-4">Location Information</legend>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="country" class="form-label">Country</label>
+                                    <select class="form-select" id="country" name="country_iso" required></select>
+                                    <input type="hidden" id="country_name" name="country_name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="state" class="form-label">State / Province</label>
+                                    <select class="form-select" id="state" name="state_iso" required></select>
+                                    <input type="hidden" id="state_name" name="state_name">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label">City</label>
+                                    <select class="form-select" id="city" name="city" required></select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="pincode" class="form-label">Pincode / Zip Code</label>
+                                    <input type="text" class="form-control" id="pincode" name="pincode">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Street Address / Landmark</label>
+                                <textarea class="form-control" id="address" name="address" rows="2" placeholder="e.g., 123 Green St, Near City Park" required></textarea>
+                            </div>
+                        </fieldset>
+                        
+                        <fieldset class="form-step">
+                            <legend class="h5 mb-3 mt-4">Account Security & Roles</legend>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Register as:</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="donor" id="role_donor" name="roles" required>
+                                    <label class="form-check-label" for="role_donor"><strong>Donor</strong></label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="recipient" id="role_recipient" name="roles" required>
+                                    <label class="form-check-label" for="role_recipient"><strong>Recipient</strong></label>
+                                </div>
+                                <div id="roles-error" class="invalid-feedback d-block" style="display: none;">Please select at least one role.</div>
+                            </div>
+                        </fieldset>
+                        
+                        <button type="submit" class="btn btn-success w-100 mt-4 btn-lg">Complete Registration</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // --- PART 1: COUNTRY-STATE-CITY API LOGIC ---
+    const apiKey = "U0VJQldGNTF0NHRHUzBXdmJXMjRscWRXWU1qV2M2N2RYaEQwVk9vRA==";
+    const headers = { "X-CSCAPI-KEY": apiKey };
+
+    const countrySelect = document.getElementById('country');
+    const stateSelect = document.getElementById('state');
+    const citySelect = document.getElementById('city');
+    const countryNameInput = document.getElementById('country_name');
+    const stateNameInput = document.getElementById('state_name');
+
+    fetch(`https://api.countrystatecity.in/v1/countries`, { headers })
+        .then(res => res.json())
+        .then(countries => {
+            countrySelect.innerHTML = '<option value="">Select Country</option>';
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.iso2;
+                option.textContent = country.name;
+                countrySelect.appendChild(option);
+            });
+        });
+
+    countrySelect.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        countryNameInput.value = selectedOption.textContent;
+        stateSelect.innerHTML = '<option value="">Loading States...</option>';
+        citySelect.innerHTML = '<option value="">Select City</option>';
+        fetch(`https://api.countrystatecity.in/v1/countries/${this.value}/states`, { headers })
+            .then(res => res.json())
+            .then(states => {
+                stateSelect.innerHTML = '<option value="">Select State</option>';
+                states.forEach(state => {
+                    const option = document.createElement('option');
+                    option.value = state.iso2;
+                    option.textContent = state.name;
+                    stateSelect.appendChild(option);
+                });
+            });
+    });
+
+    stateSelect.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        stateNameInput.value = selectedOption.textContent;
+        citySelect.innerHTML = '<option value="">Loading Cities...</option>';
+        fetch(`https://api.countrystatecity.in/v1/countries/${countrySelect.value}/states/${this.value}/cities`, { headers })
+            .then(res => res.json())
+            .then(cities => {
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                cities.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city.name;
+                    option.textContent = city.name;
+                    citySelect.appendChild(option);
+                });
+            });
+    });
+
+    // --- PART 2: PROGRESS BAR LOGIC ---
+    const form = document.getElementById('registration-form');
+    const progressBar = document.getElementById('registration-progress');
+    // We target inputs with the `required` attribute for the progress calculation
+    const requiredInputs = Array.from(form.querySelectorAll('[required]'));
+    const totalRequired = requiredInputs.length;
+
+    // Custom check for the 'roles' checkbox group
+    const rolesCheckboxes = form.querySelectorAll('input[name="roles"]');
+    const rolesError = document.getElementById('roles-error');
+
+    function updateProgress() {
+        let filledCount = 0;
+        requiredInputs.forEach(input => {
+            if (input.type === 'checkbox' || input.type === 'radio') {
+                // For roles, we check the group. If at least one is checked, we count it as 'filled'.
+                const groupName = input.name;
+                if (form.querySelector(`input[name="${groupName}"]:checked`)) {
+                    // To avoid double-counting, we'll handle this separately
+                }
+            } else if (input.type === 'file') {
+                if (input.files.length > 0) filledCount++;
+            } else if (input.value.trim() !== '') {
+                filledCount++;
+            }
+        });
+        
+        // Handle the checkbox group as a single required item
+        let rolesFilled = Array.from(rolesCheckboxes).some(cb => cb.checked);
+        if (rolesFilled) {
+            filledCount++; // Increment count if at least one role is checked
+            rolesError.style.display = 'none';
+        } else {
+            rolesError.style.display = 'block';
+        }
+
+        // Adjust total because we treat the checkbox group as one required item,
+        // but it might have multiple 'required' attributes in the HTML.
+        const effectiveTotal = totalRequired - rolesCheckboxes.length + 1;
+        const progressPercentage = effectiveTotal > 0 ? (filledCount / effectiveTotal) * 100 : 0;
+        
+        progressBar.style.width = Math.min(progressPercentage, 100) + '%'; // Cap at 100%
+        progressBar.setAttribute('aria-valuenow', progressPercentage);
+    }
+
+    // Attach listeners to update the progress bar on user input
+    form.addEventListener('input', updateProgress);
+    form.addEventListener('change', updateProgress); // For selects, files, and checkboxes
+
+    // Initial check on page load
+    updateProgress();
+});
+</script>
+{% endblock %}
+<style>
+    /* In static/css/style.css */
+
+/* --- ENHANCED REGISTRATION FORM --- */
+.registration-card .card-header {
+    text-align: center;
+}
+
+.registration-card fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.registration-card legend {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary-green);
+    border-bottom: 2px solid var(--light-green);
+    padding-bottom: 0.5rem;
+}
+
+.progress-bar {
+    background-color: #f1f505 !important; /* A vibrant blue/teal color */
+    transition: width 0.4s ease-in-out !important;
+}
+</style>

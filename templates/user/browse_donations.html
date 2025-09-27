@@ -1,0 +1,198 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Browse Donations - FoodSaver{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2>Browse Available Food Donations</h2>
+
+    <!-- ===================================================================== -->
+    <!-- NEW: "AT A GLANCE" SUMMARY LIST SECTION -->
+    <!-- This new section is added at the top -->
+    <!-- ===================================================================== -->
+    <hr>
+
+    <!-- ===================================================================== -->
+    <!-- PREVIOUS CODE REMAINS EXACTLY THE SAME BELOW -->
+    <!-- ===================================================================== -->
+    <div class="row mt-4">
+        <!-- List of Donations -->
+        <div class="col-lg-7">
+            <h4>Interactive Donation List</h4>
+            <div class="list-group">
+                {% for donation in donations %}
+                <a href="{{ url_for('donation_details', donation_id=donation.id) }}"
+                    class="list-group-item list-group-item-action donation-item" data-lat="{{ donation.latitude }}"
+                    data-lng="{{ donation.longitude }}">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">{{ donation.food_name }}</h5>
+                        <small>
+                            {% if donation.distance < 50 %} <span class="badge bg-success rounded-pill">{{
+                                "%.1f"|format(donation.distance) }} km</span>
+                                {% else %}
+                                <span class="badge bg-secondary rounded-pill">{{ "%.0f"|format(donation.distance) }}
+                                    km</span>
+                                {% endif %}
+                        </small>
+                    </div>
+                    <p class="mb-1">
+                        <strong>Quantity:</strong> {{ donation.quantity }} |
+                        <strong>Location:</strong> {{ donation.pickup_address.split(',')[-2]|trim if
+                        donation.pickup_address.count(',') > 1 else donation.pickup_address }}
+                    </p>
+                </a>
+                {% else %}
+                <div class="list-group-item">
+                    <p class="text-center mb-0">No approved donations are available in your area at the moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Map -->
+        <div class="col-lg-5">
+            <div class="sticky-top" style="top: 20px;">
+                <h4 class="text-center mb-3">Donation Map</h4>
+                <div id="donations-map" style="height: 500px; width: 100%;" class="shadow border rounded"></div>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted">An overview of all available donations, sorted by what's closest to you.</p>
+
+    {% if donations %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Donations At a Glance</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">Food Item</th>
+                            <th scope="col">Location (City)</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Distance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donation in donations %}
+                        <tr>
+                            <td>
+                                <!-- Link to the full details page -->
+                                <a href="{{ url_for('donation_details', donation_id=donation.id) }}"><strong>{{
+                                        donation.food_name }}</strong></a>
+                            </td>
+                            <!-- To get the city, we need to parse it from the pickup_address -->
+                            <!-- A more robust solution would be to save city in the donations table -->
+                            <td>{{ donation.pickup_address.split(',')[-2]|trim if donation.pickup_address.count(',') > 0
+                                else donation.pickup_address }}</td>
+                            <td>{{ donation.quantity }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if donation.distance < 50 %}bg-success{% else %}bg-secondary{% endif %} 
+                                    rounded-pill">
+                                    {{ "%.1f"|format(donation.distance) }} km
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+<!-- In templates/user/browse_donations.html -->
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // 1. Get data passed from Flask
+        const donations = {{ donations| tojson
+    }};
+    const userLocation = {{ user_location| tojson }};
+
+    // 2. Initialize the Leaflet map
+    const map = L.map('donations-map');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    // 3. Create custom icons
+    const redIcon = new L.Icon({ // For donations
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+    });
+    const blueIcon = new L.Icon({ // For the user's location
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+    });
+
+    // 4. Create an object to store markers by their ID for easy access.
+    const markers = {};
+    const markerObjects = []; // An array to hold all markers for fitting bounds.
+
+    // 5. Add user's location marker to the map
+    if (userLocation && userLocation.latitude && userLocation.longitude) {
+        const userMarker = L.marker([userLocation.latitude, userLocation.longitude], { icon: blueIcon })
+            .bindPopup('<b>Your Location</b>');
+        markerObjects.push(userMarker); // Add to the bounds calculation
+    }
+
+    if (donations.length > 0) {
+        donations.forEach(d => {
+            if (d.latitude && d.longitude) {
+                const marker = L.marker([d.latitude, d.longitude], { icon: redIcon })
+                    .bindPopup(`<b>${d.food_name}</b><br><a href="/donation/${d.id}">View Details</a>`);
+                markerObjects.push(marker);
+                markers[d.id] = marker;
+            }
+        });
+    }
+
+    // 6. Automatically zoom the map to fit ALL markers (user + donations)
+    if (markerObjects.length > 0) {
+        const featureGroup = L.featureGroup(markerObjects).addTo(map);
+        map.fitBounds(featureGroup.getBounds().pad(0.2)); // Use a slightly larger padding
+    } else {
+        map.setView([20.5937, 78.9629], 5);
+    }
+
+    const initialBounds = map.getBounds(); // Store the initial map view
+
+    // 7. Add interactivity with both mouseover and mouseout events
+    document.querySelectorAll('.donation-item').forEach(item => {
+
+        // --- MOUSEOVER event ---
+        item.addEventListener('mouseover', function () {
+            const lat = this.dataset.lat;
+            const lng = this.dataset.lng;
+            const donationId = this.href.split('/').pop();
+
+            if (lat && lng) {
+                map.flyTo([lat, lng], 14);
+            }
+            if (markers[donationId]) {
+                markers[donationId].openPopup();
+            }
+        });
+
+        // --- MOUSEOUT event (NEW!) ---
+        item.addEventListener('mouseout', function () {
+            const donationId = this.href.split('/').pop();
+
+            // Close the specific popup
+            if (markers[donationId]) {
+                markers[donationId].closePopup();
+            }
+
+            // Reset the map view to show all markers again
+            if (initialBounds) {
+                map.flyToBounds(initialBounds);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

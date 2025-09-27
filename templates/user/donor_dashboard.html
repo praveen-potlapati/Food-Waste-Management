@@ -1,0 +1,302 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Donor Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 dashboard-header">
+
+    <h1>Donor Dashboard</h1>
+    <div>
+        <a href="{{ url_for('donation_history') }}" class="btn btn-outline-secondary">View History</a>
+        <a href="{{ url_for('new_donation') }}" class="btn btn-success">Make a Donation</a>
+    </div>
+</div>
+<hr>
+
+<!-- Stats Cards -->
+<div class="row mb-4 stat-cards-row">
+
+    <div class="col-md-3">
+        <div class="stat-card bg-donors">
+            <i class="fas fa-utensils"></i>
+            <h3>{{ total_donations }}</h3>
+            <h5>TOTAL DONATIONS</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-recipients">
+            <i class="fas fa-hand-holding-heart"></i>
+            <h3>{{ dashboard_data.nearby_recipients|length if dashboard_data.nearby_recipients else 0 }}</h3>
+            <h5>NEARBY RECIPIENTS</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-donations">
+            <i class="fas fa-donate"></i>
+            <h3>{{ dashboard_data.donation_categories.total_items if dashboard_data.donation_categories.total_items else
+                0 }}</h3>
+            <h5>AMOUNT DONATED</h5>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card bg-requests">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>{{ dashboard_data.requests_count if dashboard_data.requests_count else 0 }}</h3>
+            <h5>ACTIVE REQUESTS</h5>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column -->
+    <div class="col-lg-5    ">
+        <!-- Chart: Donation Category -->
+        <div class="chart-container mb-4">
+            <h5 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Your Donation Categories</h5>
+            <div class="d-flex justify-content-center align-items-center" style="min-height: 250px;">
+                {% if dashboard_data.donation_categories.labels %}
+                <canvas id="categoryPieChart" style="max-width: 250px; max-height: 250px;"></canvas>
+                {% else %}
+                <p class="text-muted">No category data yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- In templates/user/donor_dashboard.html -->
+
+    <!-- Right Column -->
+    <div class="col-lg-7">
+        <!-- Chart: Donations Over Time -->
+        <div class="chart-container mb-4">
+            <h5 class="mb-4"><i class="fas fa-chart-line me-2"></i>Donations Over Time (Last 30 Days)</h5>
+
+            <!-- ========================================================== -->
+            <!-- THE FIX IS HERE: Add a wrapper div with a defined height -->
+            <!-- ========================================================== -->
+            <div class="chart-wrapper" style="height: 250px;">
+                {% if dashboard_data.donations_over_time.labels and dashboard_data.donations_over_time.labels|length > 0
+                %}
+                <canvas id="donationsOverTimeChart"></canvas>
+                {% else %}
+                <p class="text-muted text-center p-5">No recent donations to display.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map: Nearby Food Banks -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="chart-container">
+            <h5 class="mb-4"><i class="fas fa-map-marker-alt me-2"></i>Nearby Recipients & Food Banks</h5>
+            {% if dashboard_data.nearby_recipients %}
+            <div id="nearbyRecipientsMap" style="height: 300px;"></div>
+            {% else %}
+            <p class="text-muted text-center p-5">No nearby recipients found. Ensure your address is up to date in your
+                profile.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+     /* Add this to your <style> block or main style.css */
+
+    .chart-wrapper {
+        position: relative;
+        height: 100%;
+        width: 100%;
+    }
+
+    .stat-card {
+        text-align: center;
+        padding: 20px 10px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        border: none;
+        margin-bottom: 20px;
+        color: white;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-card i {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 10px 0;
+    }
+
+    .stat-card h5 {
+        font-weight: 500;
+    }
+
+    .bg-donors {
+        background-color: #8e44ad;
+    }
+
+    .bg-recipients {
+        background-color: #16a085;
+    }
+
+    .bg-donations {
+        background-color: #3498db;
+    }
+
+    .bg-requests {
+        background-color: #e67e22;
+    }
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .btn-action {
+        margin: 0 3px;
+    }
+
+    .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
+    }
+       /* 📱 Mobile responsiveness */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .dashboard-header h1 {
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+    }
+
+    .dashboard-header .btn {
+        margin: 5px;
+        width: 100%; /* buttons full width on small screens */
+    }
+
+    .stat-cards-row .col-md-3 {
+        flex: 0 0 50%;   /* 2 cards per row */
+        max-width: 50%;
+    }
+
+    .stat-card {
+        padding: 15px 8px;
+    }
+
+    .stat-card i {
+        font-size: 2rem;
+    }
+
+    .stat-card h3 {
+        font-size: 1.5rem;
+    }
+
+    .chart-container {
+        padding: 15px;
+    }
+
+    .chart-wrapper {
+        height: 200px !important; /* reduce chart height for mobile */
+    }
+
+    #nearbyRecipientsMap {
+        height: 250px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .stat-cards-row .col-md-3 {
+        flex: 0 0 100%;  /* stack cards one per row */
+        max-width: 100%;
+    }
+
+    .dashboard-header h1 {
+        font-size: 1.3rem;
+    }
+}
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dashboardData = {{ dashboard_data| tojson
+    }};
+
+    // 1. Donations Over Time (Line Chart)
+    const lineCtx = document.getElementById('donationsOverTimeChart');
+    if (lineCtx && dashboardData.donations_over_time.labels.length > 0) {
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: dashboardData.donations_over_time.labels,
+                datasets: [{
+                    label: 'Donations',
+                    data: dashboardData.donations_over_time.data,
+                    borderColor: 'rgba(4, 99, 7, 1)',
+                    backgroundColor: 'rgba(4, 99, 7, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    // 2. Donation Category (Pie Chart)
+    const pieCtx = document.getElementById('categoryPieChart');
+    if (pieCtx && dashboardData.donation_categories.labels.length > 0) {
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: dashboardData.donation_categories.labels,
+                datasets: [{
+                    data: dashboardData.donation_categories.data,
+                    backgroundColor: ['#046307', '#FFBF00', '#36a2eb', '#ff6384', '#9966ff', '#ff9f40'],
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    // 3. Nearby Recipients Map
+    const mapElement = document.getElementById('nearbyRecipientsMap');
+    if (mapElement && dashboardData.nearby_recipients.length > 0) {
+        const map = L.map('nearbyRecipientsMap');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        const recipientIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+        });
+
+        const markers = [];
+        dashboardData.nearby_recipients.forEach(recipient => {
+            if (recipient.latitude && recipient.longitude) {
+                const marker = L.marker([recipient.latitude, recipient.longitude], { icon: recipientIcon })
+                    .bindPopup(`<b>Recipient:</b> ${recipient.username}`);
+                markers.push(marker);
+            }
+        });
+
+        const featureGroup = L.featureGroup(markers).addTo(map);
+        map.fitBounds(featureGroup.getBounds().pad(0.5));
+    }
+});
+</script>
+{% endblock %}

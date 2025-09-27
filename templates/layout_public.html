@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block body %}
+<style>
+    /* Logo styling */
+    .navbar-logo {
+        height: 120px; /* More appropriate size for navbar */
+        width: auto;
+        transition: all 0.3s ease;
+    }
+    
+    
+</style>
+
+<body style="padding-top: 76px;"> <!-- Adjusted for potentially smaller navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top shadow-sm">
+        
+            <!-- Logo on the left -->
+            <!-- <a class="navbar-brand" href="{{ url_for('index') }}">
+                <img src=/1-removebg-preview.png" alt="" class="navbar-logo">
+                <span class="ms-2 d-none d-lg-inline-block fw-bold">Food Saver</span>
+            </a> -->
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPublic"
+                aria-controls="navbarPublic" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarPublic">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-warning ms-lg-2 mt-2 mt-lg-0 text-dark"
+                            href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-warning ms-lg-2 mt-2 mt-lg-0 text-dark"
+                            href="{{ url_for('about') }}">
+                            <i class="fas fa-info-circle me-1"></i> About Us
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-warning ms-lg-2 mt-2 mt-lg-0 text-dark"
+                            href="{{ url_for('contact') }}">
+                            <i class="fas fa-envelope me-1"></i> Contact
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-warning ms-lg-2 mt-2 mt-lg-0 text-dark"
+                            href="{{ url_for('donate_money') }}">
+                            <i class="fas fa-hand-holding-usd me-1"></i> Donate
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-warning ms-lg-2 mt-2 mt-lg-0 text-dark"
+                            href="{{ url_for('login') }}">
+                            <i class="fas fa-sign-in-alt me-1"></i> Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- This block is for the hero section, which is outside the main container -->
+    {% block hero %}{% endblock hero %}
+
+    <!-- Main content area -->
+    <main class="container my-5">
+        <!-- Flash messages will now appear at the top of the main content area -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- This is now the one and only 'content' block for all public pages -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer (optional) -->
+    <footer class=" text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Food Saver.  All rights reserved.</p>
+        </div>
+    </footer>
+{% endblock %}

@@ -1,0 +1,30 @@
+
+{% extends "layout_app.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Confirm Your Food Request</h2>
+                </div>
+                <div class="card-body">
+                    <p>You are about to request the following item:</p>
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item"><strong>Food Item:</strong> {{ donation.food_name }}</li>
+                        <li class="list-group-item"><strong>From Donor:</strong> {{ donation.donor_name }}</li>
+                        <li class="list-group-item"><strong>Quantity:</strong> {{ donation.quantity }}</li>
+                        <li class="list-group-item"><strong>Pickup Address:</strong> {{ donation.pickup_address }}</li>
+                    </ul>
+                    <p class="text-muted">By clicking "Confirm Request", the donor will be notified. Please ensure you can pick up the donation in a timely manner.</p>
+                    
+                    <form method="POST">
+                        <button type="submit" class="btn btn-success w-100">Confirm Request</button>
+                        <a href="{{ url_for('browse_donations') }}" class="btn btn-secondary w-100 mt-2">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layout_public.html" %}
+{% block title %}Donate for Logistics{% endblock %}
+{% block content %}
+<div class="pt-5">
+    <div class="container py-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <i class="fas fa-hand-holding-usd fa-4x text-success mb-3"></i>
+                <h2>Support Our Logistics</h2>
+                <p class="lead text-muted">Your monetary donation helps cover transportation and operational costs, ensuring that surplus food reaches those in need efficiently. You will be redirected to Stripe's secure payment page.</p>
+                
+                <div class="card shadow-sm mt-4">
+                    <div class="card-body">
+                        <!-- This form now points to our new Stripe session creation route -->
+                        <form action="{{ url_for('create_checkout_session') }}" method="POST">
+                            <div class="mb-3">
+                                <label for="amount" class="form-label">Enter Amount (USD)</label>
+                                <!-- Change the currency label (USD/INR/etc.) to match your backend -->
+                                <input type="number" class="form-control" id="amount" name="amount" min="1" value="10" required>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg w-100">Proceed to Donate</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

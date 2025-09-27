@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar -->
+    <div class="bg-dark border-right" id="sidebar-wrapper">
+        <div class="sidebar-heading">
+            <a href="{{ url_for('dashboard') }}" class="text-white text-decoration-none">FoodSaver Menu</a>
+        </div>
+        <div class="list-group list-group-flush">
+            <!-- Dynamic Dashboard Links -->
+            {% if 'donor' in session.roles and 'recipient' in session.roles %}
+            <!-- ========================================================== -->
+            <!-- THE FIX IS HERE: Add a conditional 'active' class -->
+            <!-- ========================================================== -->
+            <a href="{{ url_for('donor_dashboard') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'donor_dashboard' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-gift fa-fw me-2"></i>Donor Dashboard</a>
+            <a href="{{ url_for('recipient_dashboard') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'recipient_dashboard' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-hand-holding-heart fa-fw me-2"></i>Recipient Dashboard</a>
+            {% elif 'donor' in session.roles or 'recipient' in session.roles %}
+            <a href="{{ url_for('dashboard') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'dashboard' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-tachometer-alt fa-fw me-2"></i>My Dashboard</a>
+            {% endif %}
+
+            <!-- Standard & History Links -->
+            <a href="{{ url_for('profile') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint in ['profile', 'edit_profile'] %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-user-cog fa-fw me-2"></i>My Profile</a>
+            {% if 'donor' in session.roles %}<a href="{{ url_for('donation_history') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'donation_history' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-history fa-fw me-2"></i>Donation History</a>{% endif %}
+            {% if 'recipient' in session.roles %}<a href="{{ url_for('request_history') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'request_history' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-tasks fa-fw me-2"></i>Request History</a>{% endif %}
+
+            <!-- Activate Roles Section -->
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading text-muted small text-uppercase ps-3 pt-2 pb-1">Activate Roles</div>
+            {% if 'donor' not in session.roles %}<a href="{{ url_for('profile') }}"
+                class="list-group-item list-group-item-action bg-dark text-white sidebar-cta"><i
+                    class="fas fa-gift fa-fw me-2"></i>Become a Donor</a>{% endif %}
+            {% if 'recipient' not in session.roles %}<a href="{{ url_for('profile') }}"
+                class="list-group-item list-group-item-action bg-dark text-white sidebar-cta"><i
+                    class="fas fa-hand-holding-heart fa-fw me-2"></i>Become a Recipient</a>{% endif %}
+
+            <!-- Admin Tools Section -->
+            {% if session.is_admin %}
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading text-muted small text-uppercase ps-3 pt-2 pb-1">Admin Tools</div>
+            <a href="{{ url_for('admin_dashboard') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'admin_dashboard' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-chart-line fa-fw me-2"></i>Analytics Dashboard</a>
+            <a href="{{ url_for('admin_manage_users') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'admin_manage_users' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-users-cog fa-fw me-2"></i>Manage Users</a>
+            <a href="{{ url_for('admin_manage_donations') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'admin_manage_donations' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-box-open fa-fw me-2"></i>Manage Donations</a>
+            <a href="{{ url_for('admin_manage_requests') }}"
+                class="list-group-item list-group-item-action bg-dark text-white {% if request.endpoint == 'admin_manage_requests' %}active-sidebar-link{% endif %}"><i
+                    class="fas fa-clipboard-check fa-fw me-2"></i>Manage Requests</a>
+            {% endif %}
+        </div>
+    </div>
+
+
+
+    <!-- Page Content -->
+    <div id="page-content-wrapper">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+            <div class="container-fluid">
+                <button class="btn btn-primary" id="menu-toggle"><i class="fas fa-bars"></i></button>
+
+                <ul class="navbar-nav ms-auto mt-2 mt-lg-0 align-items-center">
+
+                    <!-- Admin Notification Bell -->
+                    {% if session.is_admin %}
+                    <li class="nav-item dropdown" id="notification-bell-container">
+                        <a class="nav-link" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge rounded-pill bg-danger" id="notification-count"
+                                style="position: absolute; top: 5px; right: 5px; display: none; font-size: 0.6em;"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" id="notification-list"
+                            aria-labelledby="notificationDropdown">
+                            <li><a class="dropdown-item text-muted" href="#">Loading...</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    <!-- ========================================================== -->
+                    <!-- NEW: User (Donor/Recipient) Notification Bell -->
+                    <!-- ========================================================== -->
+                    {% if not session.is_admin %}
+                    <li class="nav-item dropdown" id="user-notification-bell">
+                        <a class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                            title="Your Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge rounded-pill bg-danger" id="user-notification-count"
+                                style="position: absolute; top: 5px; right: 5px; display: none; font-size: 0.6em;"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" id="user-notification-list"
+                            aria-labelledby="userNotificationDropdown">
+                            <li><a class="dropdown-item text-muted" href="#">Loading...</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    <!-- Existing Profile Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown"
+                            role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            {% if session.profile_pic %}
+                            <img src="{{ url_for('uploaded_profile_pic', filename=session.profile_pic) }}"
+                                alt="Profile Picture" class="rounded-circle me-2"
+                                style="width: 25px; height: 25px; object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-user-circle fa-fw me-2"></i>
+                            {% endif %}
+                             {{ session.username }}
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="{{ url_for('profile') }}">Profile</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="containe   r-fluid p-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends "layout_app.html" %}
+{% block content %}
+<style>
+    /* Enhanced table styling */
+    .table-responsive {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .table {
+        margin-bottom: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .table thead th {
+        background: linear-gradient(135deg, #2b2d42 0%, #3a0ca3 100%) !important;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        padding: 1rem 0.75rem;
+        border: none;
+        vertical-align: middle;
+    }
+
+    .table tbody td {
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+        transition: all 0.2s ease;
+    }
+
+    .table-hover tbody tr {
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(67, 97, 238, 0.05);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Enhanced badge styling */
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 600;
+        font-size: 0.8em;
+        border-radius: 6px;
+    }
+
+    .bg-success {
+        background: linear-gradient(135deg, #2ec4b6 0%, #1a936f 100%) !important;
+    }
+
+    .bg-warning {
+        background: linear-gradient(135deg, #ff9e00 0%, #ff6b00 100%) !important;
+        color: white !important;
+    }
+
+    .bg-primary {
+        background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%) !important;
+    }
+
+    .bg-secondary {
+        background: linear-gradient(135deg, #858796 0%, #5a5c69 100%) !important;
+    }
+
+    /* Button enhancements */
+    .btn-group .btn {
+        border-radius: 6px;
+        margin: 0 2px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-info {
+        background: linear-gradient(135deg, #36b9cc 0%, #1cc88a 100%);
+        border: none;
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+        border: none;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);
+        border: none;
+        color: #212529;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #e74a3b 0%, #be2617 100%);
+        border: none;
+    }
+
+    /* Image styling */
+    .table img {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .table img:hover {
+        transform: scale(1.05);
+        border-color: #4361ee;
+        box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+    }
+
+    /* Pagination styling */
+    .pagination {
+        margin-bottom: 0;
+    }
+
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+        border-color: #4361ee;
+        color: white;
+    }
+
+    .page-link {
+        color: #4361ee;
+        border-radius: 6px;
+        margin: 0 3px;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease;
+    }
+
+    .page-link:hover {
+        background-color: rgba(67, 97, 238, 0.1);
+        border-color: #4361ee;
+        color: #3a0ca3;
+    }
+
+    /* Header styling */
+    h2 {
+        color: #2b2d42;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    p {
+        color: #5a5c69;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Empty state styling */
+    .text-center {
+        padding: 2rem;
+        color: #858796;
+    }
+
+    /* Animation for table rows */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .table tbody tr {
+        animation: fadeIn 0.4s ease forwards;
+    }
+
+    .table tbody tr:nth-child(1) {
+        animation-delay: 0.05s;
+    }
+
+    .table tbody tr:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+
+    .table tbody tr:nth-child(3) {
+        animation-delay: 0.15s;
+    }
+
+    .table tbody tr:nth-child(4) {
+        animation-delay: 0.2s;
+    }
+
+    .table tbody tr:nth-child(5) {
+        animation-delay: 0.25s;
+    }
+
+    .table tbody tr:nth-child(6) {
+        animation-delay: 0.3s;
+    }
+
+    .table tbody tr:nth-child(7) {
+        animation-delay: 0.35s;
+    }
+
+    .table tbody tr:nth-child(8) {
+        animation-delay: 0.4s;
+    }
+
+    .table tbody tr:nth-child(9) {
+        animation-delay: 0.45s;
+    }
+
+    .table tbody tr:nth-child(10) {
+        animation-delay: 0.5s;
+    }
+</style>
+
+<h2>Manage All Donations</h2>
+<p>Monitor, approve, or remove donation listings.</p>
+
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Image</th>
+                <th>Food Name</th>
+                <th>Donor</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for donation in donations %}
+            <tr>
+                <td>
+                    {% if donation.image_filename %}
+                    <a href="{{ url_for('uploaded_donation_file', filename=donation.image_filename) }}" target="_blank">
+                        <img src="{{ url_for('uploaded_donation_file', filename=donation.image_filename) }}?v={{ donation.updated_at.timestamp() }}"
+                            alt="Donation Image"
+                            style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px;">
+                    </a>
+                    {% else %}
+                    <div class="text-center text-muted"
+                        style="width: 60px; height: 60px; background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; border-radius: 5px;">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    {% endif %}
+                </td>
+                <td>{{ donation.food_name }}</td>
+                <td>{{ donation.donor_name }}</td>
+                <td>{{ donation.quantity }}</td>
+                <td>
+                    <span
+                        class="badge rounded-pill {% if donation.status == 'approved' %}bg-success{% elif donation.status == 'pending' %}bg-warning text-dark{% elif donation.status == 'collected' %}bg-primary{% else %}bg-secondary{% endif %}">
+                        {{ donation.status|capitalize }}
+                    </span>
+                </td>
+                <td>{{ donation.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                <td class="text-end">
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('donation_details', donation_id=donation.id) }}"
+                            class="btn btn-sm btn-info">View</a>
+                        {% if donation.status == 'pending' %}
+                        <a href="{{ url_for('approve_donation', donation_id=donation.id) }}"
+                            class="btn btn-sm btn-success">Approve</a>
+                        <!-- THE FIX: This is now a button that triggers the modal -->
+                        <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal"
+                            data-bs-target="#rejectionModal-Donation-{{ donation.id }}">
+                            Reject
+                        </button>
+                        {% endif %}
+                        <a href="{{ url_for('admin_delete_donation', donation_id=donation.id) }}"
+                            class="btn btn-sm btn-danger"
+                            onclick="return confirm('Are you sure you want to PERMANENTLY delete this donation?');">Delete</a>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- This line includes the generic modal and passes it the necessary context -->
+            {% set item = donation %}
+            {% set item_type = 'Donation' %}
+            {% include 'admin/rejection_modal.html' %}
+
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center py-4">No donations found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+
+<!-- CORRECTED PAGINATION CODE -->
+
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <!-- Previous Button -->
+        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for(request.endpoint, page=page-1) }}">Previous</a>
+        </li>
+
+        <!-- Page Numbers -->
+        {% for p in range(1, total_pages + 1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for(request.endpoint, page=p) }}">{{ p }}</a>
+        </li>
+        {% endfor %} <!-- <<<<<<<<<<<<<<<<<<<< THE FIX IS HERE -->
+
+        <!-- Next Button -->
+        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for(request.endpoint, page=page+1) }}">Next</a>
+        </li>
+    </ul>
+</nav>
+
+{% endblock %}

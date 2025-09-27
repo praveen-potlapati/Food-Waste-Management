@@ -1,0 +1,961 @@
+/* In static/css/style.css */
+
+/* =================================== */
+/*   SIDEBAR ACTIVE LINK STYLES        */
+/* =================================== */
+
+.list-group-item.active-sidebar-link {
+    /* Use a semi-transparent white background for the highlight */
+    background-color: rgba(255, 255, 255, 0.15) !important; 
+    
+    /* Make the text and icon fully white and bold */
+    color: #fff !important;
+    font-weight: 600;
+    
+    /* Add a distinctive border on the left */
+    border-left: 4px solid var(--accent-gold); 
+    
+    /* Adjust padding to account for the new border */
+    padding-left: calc(1.5rem - 4px);
+}
+
+/* Make the icon of the active link gold */
+.list-group-item.active-sidebar-link i {
+    color: var(--accent-gold);
+}
+
+/* Ensure the hover effect is less prominent than the active state */
+.list-group-item.active-sidebar-link:hover {
+    transform: none; /* Disable the translateX on hover for the active link */
+}
+
+/* =================================================================== */
+/*   FORM INPUT VISIBILITY FIX                                       */
+/* =================================================================== */
+
+/* Target all text-based inputs, textareas, and selects */
+.form-control,
+.form-select {
+    /* Set a dark, readable text color */
+    color: #212529 !important; /* A standard dark grey/black */
+    
+    /* Ensure the background is light */
+    background-color: #fff !important;
+}
+
+/* Style for the placeholder text to make it visible but distinct */
+.form-control::placeholder {
+    color: #858796; /* A muted grey color */
+    opacity: 1; /* Override Bootstrap's default opacity */
+}
+
+/* Ensure form labels are also clearly visible */
+.form-label {
+    color: #5a5c69;
+    font-weight: 600;
+}
+
+/* Custom CSS for FoodSaver Application */
+:root {
+    --primary: #4e73df;
+    --secondary: #858796;
+    --success: #1cc88a;
+    --info: #36b9cc;
+    --warning: #f6c23e;
+    --danger: #e74a3b;
+    --light: #f8f9fc;
+    --dark: #5a5c69;
+    --food-orange: #fd7e14;
+    --food-green: #28a745;
+    --food-teal: #20c997;
+    --gradient-primary: linear-gradient(180deg, var(--primary) 10%, #224abe 100%);
+    --gradient-success: linear-gradient(180deg, var(--success) 10%, #13855c 100%);
+    --gradient-warning: linear-gradient(180deg, var(--warning) 10%, #dda20a 100%);
+    --shadow-sm: 0 .125rem .25rem rgba(0, 0, 0, .075);
+    --shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+    --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, .175);
+    --navbar-height: 70px;
+    --primary-green: #28a745;
+    --dark-green: #1e7e34;
+    --light-green: #34ce57;
+    --gold: #ffc107;
+    --dark-gold: #e0a800;
+    --transition-speed: 0.3s;
+}
+
+footer {
+    background-color: #28a745;
+}
+
+.navbar-scrolled {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    transition: box-shadow 0.3s ease-in-out;
+}
+
+/* Global Styles */
+body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f8f9fc;
+    color: #444;
+    padding-top: 0; /* Reset any body padding */
+}
+
+/* Sidebar Styles */
+#sidebar-wrapper {
+    min-height: 100vh;
+    margin-left: -15rem;
+    transition: margin 0.25s ease-out;
+    box-shadow: var(--shadow);
+    background: var(--gradient-primary) !important;
+    z-index: 1033;
+}
+
+.sidebar-heading {
+    padding: 1.5rem 1rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.list-group-flush {
+    border-radius: 0;
+}
+
+.list-group-item {
+    border: none;
+    padding: 1rem 1.5rem;
+    transition: all 0.15s ease;
+    background: transparent !important;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.list-group-item:nth-child(1) { animation-delay: 0.1s; }
+.list-group-item:nth-child(2) { animation-delay: 0.2s; }
+.list-group-item:nth-child(3) { animation-delay: 0.3s; }
+.list-group-item:nth-child(4) { animation-delay: 0.4s; }
+.list-group-item:nth-child(5) { animation-delay: 0.5s; }
+
+.list-group-item-action:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    transform: translateX(5px);
+}
+
+.list-group-item i {
+    width: 1.5rem;
+    text-align: center;
+}
+
+/* Page Content Wrapper */
+#page-content-wrapper {
+    min-width: 100vw;
+}
+
+#wrapper.toggled #sidebar-wrapper {
+    margin-left: 0;
+}
+
+/* Navbar Styles */
+.navbar-light {
+    box-shadow: var(--shadow-sm);
+    background-color: #fff !important;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.8rem;
+    letter-spacing: 0.5px;
+    background: linear-gradient(to right, #fff 0%, #f8f9fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    position: relative;
+    padding: 0.5rem 0;
+}
+
+.navbar-brand::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+}
+
+.navbar .dropdown-menu {
+    border: none;
+    box-shadow: var(--shadow);
+    z-index: 1032;
+}
+
+.navbar-dark.bg-success {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+    padding: 0.5rem 0;
+    transition: all var(--transition-speed) ease;
+    height: var(--navbar-height);
+}
+
+.navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 0.35rem 0.65rem;
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+}
+
+.navbar-nav {
+    align-items: center;
+}
+
+.nav-link {
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    margin: 0 0.15rem;
+    border-radius: 0.375rem;
+    position: relative;
+    transition: all var(--transition-speed) ease;
+}
+
+.nav-link:not(.btn)::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gold);
+    transition: all var(--transition-speed) ease;
+    transform: translateX(-50%);
+}
+
+.nav-link:not(.btn):hover::before {
+    width: 70%;
+}
+
+.nav-link.btn {
+    border-width: 2px;
+    font-weight: 600;
+    transition: all var(--transition-speed) ease;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.nav-link.btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.nav-link.btn-outline-light:hover {
+    background-color: transparent;
+    border-color: white;
+    color: white;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+
+.nav-link.btn-warning {
+    background: linear-gradient(to right, var(--gold) 0%, var(--dark-gold) 100%);
+    border: none;
+    color: #212529 !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    animation: pulse 2s infinite;
+}
+
+.nav-link.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+#page-content-wrapper .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1031;
+}
+
+/* Main Content Area */
+main.container-fluid {
+    background-color: #f8f9fc;
+    min-height: calc(100vh - 70px);
+}
+
+/* Alert Customization */
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+/* --- REVISED HERO SECTION STYLE --- */
+.hero-section-new {
+    position: relative; /* Required for the overlay */
+    padding: 150px 0;
+    color: white; /* Make text white to stand out */
+    background-image: url('https://www.wfp.org/sites/default/files/styles/hero_desktop_xl/public/images/landing%20page%20hero%20-%20general_1.jpg?itok=kHF4WdP2');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed; /* Creates a nice parallax effect on scroll */
+}
+
+/* This ::before pseudo-element creates the dark overlay */
+.hero-section-new::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6); /* Black overlay with 60% opacity */
+    z-index: 1;
+}
+
+/* Ensure the content (text, buttons) is on top of the overlay */
+.hero-section-new .container {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-section-new .display-2 {
+    color: white; /* Ensure heading is white */
+}
+
+.hero-section-new .lead {
+    color: rgba(255, 255, 255, 0.85); /* Slightly off-white for the lead text */
+}
+
+/* Hero Section */
+.hero-section {
+    background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+    background-size: cover;
+    padding: 7rem 0;
+    position: relative;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.hero-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-section h1 {
+    font-weight: 800;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hero-section .btn {
+    border-radius: 2rem;
+    padding: 0.75rem 2rem;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+}
+
+.hero-section .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Stats Section */
+#stats {
+    background-color: #fff;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--food-green);
+}
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Map Section */
+#map-section {
+    background-color: #f8f9fc;
+}
+
+#hotspot-map {
+    height: 400px;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+/* Button Styles */
+.btn {
+    border-radius: 0.35rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    border: none;
+}
+
+.btn-success {
+    background: var(--gradient-success);
+    border: none;
+}
+
+.btn-warning {
+    background: var(--gradient-warning);
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+/* Toggle Button */
+#menu-toggle {
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+    #sidebar-wrapper {
+        margin-left: 0;
+    }
+    
+    #page-content-wrapper {
+        min-width: 0;
+        width: 100%;
+    }
+    
+    #wrapper.toggled #sidebar-wrapper {
+        margin-left: -15rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero-section {
+        padding: 4rem 0;
+    }
+    
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+    
+    .card-title {
+        font-size: 2rem;
+    }
+    
+    .stat-icon {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-top: 0.5rem;
+    }
+    
+    .nav-link {
+        margin: 0.25rem 0;
+        text-align: center;
+    }
+    
+    .nav-link.btn {
+        display: inline-block;
+        width: auto;
+        margin: 0.5rem auto;
+    }
+}
+
+/* Animation for sidebar items */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Custom scrollbar for sidebar */
+#sidebar-wrapper::-webkit-scrollbar {
+    width: 5px;
+}
+
+#sidebar-wrapper::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#sidebar-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+}
+
+/* Focus states for accessibility */
+.list-group-item-action:focus {
+    outline: 2px solid white;
+    outline-offset: -2px;
+}
+
+.btn:focus, .dropdown-item:focus {
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.5);
+}
+
+/* Animation for navbar items */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -20px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.navbar-nav .nav-item {
+    animation: fadeInDown 0.5s ease forwards;
+    opacity: 0;
+}
+
+.navbar-nav .nav-item:nth-child(1) { animation-delay: 0.1s; }
+.navbar-nav .nav-item:nth-child(2) { animation-delay: 0.2s; }
+.navbar-nav .nav-item:nth-child(3) { animation-delay: 0.3s; }
+.navbar-nav .nav-item:nth-child(4) { animation-delay: 0.4s; }
+.navbar-nav .nav-item:nth-child(5) { animation-delay: 0.5s; }
+
+/* Navbar scroll effect */
+.navbar-scrolled {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    padding: 0.3rem 0 !important;
+    background: linear-gradient(135deg, var(--dark-green) 0%, #145a23 100%) !important;
+}
+
+/* Add subtle pulse animation to CTA button */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+    }
+}
+
+/* Hover effect for all nav items */
+.nav-link:not(.btn) {
+    transition: all 0.3s ease;
+}
+
+.nav-link:not(.btn):hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Add a subtle transition for the navbar toggler icon */
+.navbar-toggler-icon {
+    transition: transform 0.3s ease;
+}
+
+.navbar-toggler[aria-expanded="true"] .navbar-toggler-icon {
+    transform: rotate(90deg);
+}
+
+/* --- NEW HOMEPAGE STYLES --- */
+
+/* New Hero Section Style */
+.hero-section-new {
+    background-color: #f8f9fa; /* Light grey background */
+    padding: 120px 0 60px 0; /* More padding top to account for navbar */
+    border-bottom: 1px solid var(--border-color);
+}
+
+.hero-section-new .display-2 {
+    color: var(--dark-charcoal);
+}
+
+/* New Stat Card Styles */
+.stat-card {
+    padding: 2rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+    background-color: #fff;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    border-color: var(--primary-green);
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--primary-green);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+}
+
+/* Styling for the navbar on the new homepage */
+.navbar-dark .nav-link {
+    font-weight: 600;
+}
+
+/* --- ENHANCED HERO SECTION STYLES --- */
+.hero-headline {
+    padding-bottom: 2.5rem;
+}
+
+.hero-stats-wrapper {
+    /* Add a semi-transparent background to make the cards stand out */
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(5px); /* Creates a modern "frosted glass" effect */
+    -webkit-backdrop-filter: blur(5px); /* For Safari support */
+    border-radius: 1rem;
+    padding: 2.5rem 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hero-stat-card {
+    /* Individual stat cards within the hero */
+    color: white;
+}
+
+.hero-stat-card .stat-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: white; /* Override the green color for the hero version */
+}
+
+.hero-stat-card .stat-label {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.hero-cta-wrapper .btn-warning {
+    font-weight: 600;
+}
+
+.hero-cta-wrapper .btn-outline-light {
+    border-width: 2px;
+    font-weight: 600;
+}
+
+/* --- OUR PROGRAMS SECTION --- */
+.program-card {
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.program-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    border-color: var(--primary-green);
+}
+
+.program-icon {
+    font-size: 3rem;
+    color: var(--primary-green);
+}
+
+/* --- WHATSAPP FLOATING ICON --- */
+.whatsapp-float {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    bottom: 40px;
+    right: 110px; 
+    background-color: #25d366;
+    color: #FFF;
+    border-radius: 50px;
+    text-align: center;
+    font-size: 30px;
+    box-shadow: 2px 2px 3px #999;
+    z-index: 1000; /* Ensure it's on top */
+    transition: transform 0.3s ease;
+}
+
+.whatsapp-float:hover {
+    transform: scale(1.1);
+    color: #fff;
+}
+
+.my-float {
+    margin-top: 16px;
+}
+
+/* --- TEXT-BASED CAPTCHA STYLE --- */
+.captcha-text-box {
+    background-color: #e9ecef; /* A light grey background */
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-family: 'Courier New', Courier, monospace; /* A monospace font to make characters clear */
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 5px; /* Space out the characters */
+    user-select: none; /* Prevent easy text selection */
+    -webkit-user-select: none;
+}
+
+/* =================================== */
+/*   NAVBAR ICON PULSE ANIMATION       */
+/* =================================== */
+
+/* Define the keyframe animation */
+@keyframes heartbeat {
+  0% {
+    transform: scale(1);
+    color: white; /* Start color */
+  }
+  25% {
+    transform: scale(1.3);
+    color: var(--accent-gold); /* Pulse to yellow */
+  }
+  50% {
+    transform: scale(1);
+    color: white;
+  }
+  75% {
+    transform: scale(1.3);
+    color: var(--accent-gold); /* Second pulse */
+  }
+  100% {
+    transform: scale(1);
+    color: white; /* End back at original state */
+  }
+}
+
+/* Target the icon (<i> tag) inside a navbar link when the LINK is hovered */
+.navbar-dark .navbar-nav .nav-link:hover i {
+  /* Apply the animation */
+  animation-name: heartbeat;
+  animation-duration: 1s; /* Duration of one full pulse cycle */
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1; /* Run the animation once per hover */
+}
+
+/* Optional: Keep the main link text from changing color during the icon animation */
+.navbar-dark .navbar-nav .nav-link:hover {
+    color: white !important; /* Keep the text white */
+    background-color: rgba(255, 255, 255, 0.1); /* Keep the subtle background highlight */
+}
+
+/* Special case for the "Donate" button to ensure its icon pulses correctly */
+.navbar-dark .navbar-nav .nav-link.btn-warning:hover i {
+    color: var(--dark-charcoal); /* Start and end with the button's text color */
+    animation-name: heartbeat-dark; /* Use a different animation for dark text */
+}
+
+/* Define a separate animation for icons with dark text */
+@keyframes heartbeat-dark {
+  0% {
+    transform: scale(1);
+    color: var(--dark-charcoal);
+  }
+  25% {
+    transform: scale(1.3);
+    color: var(--primary-green); /* Pulse to green for contrast */
+  }
+  50% {
+    transform: scale(1);
+    color: var(--dark-charcoal);
+  }
+  75% {
+    transform: scale(1.3);
+    color: var(--primary-green);
+  }
+  100% {
+    transform: scale(1);
+    color: var(--dark-charcoal);
+  }
+}
+
+/* --- ABOUT PAGE "HOW IT WORKS" CARD STYLES --- */
+.step-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* --- STAR RATING FOR FEEDBACK FORM --- */
+.star-rating {
+  display: flex;
+  flex-direction: row-reverse; /* This makes the hover effect work correctly */
+  justify-content: center;
+  font-size: 2.5rem;
+}
+
+.star-rating input {
+  display: none;
+}
+
+.star-rating label {
+  color: #ccc;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+/* The magic: CSS general sibling selector (~) */
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+  color: var(--accent-gold);
+}
+
+/* --- ENHANCED REGISTRATION FORM --- */
+.registration-card .card-header {
+    text-align: center;
+}
+
+.registration-card fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.registration-card legend {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary-green);
+    border-bottom: 2px solid var(--light-green);
+    padding-bottom: 0.5rem;
+}
+
+.progress-bar {
+    background-color: #edfd0d !important; /* Force blue color */
+    transition: width 0.4s ease-in-out !important;
+}
+
+/* ==========================================================================
+   Responsive Styles for Dashboards (Corrected)
+   ========================================================================== */
+
+/* --- Medium Devices (Tablets, 768px and up) --- */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    /* Make stat cards 2-per-row on tablets */
+    .stat-cards-row .col-md-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+/* --- Small Devices (Mobiles, less than 768px) --- */
+@media (max-width: 767.98px) {
+
+    /* ========================================================== */
+    /* THE FIX IS HERE: Prevent horizontal overflow on the wrapper */
+    /* ========================================================== */
+    #wrapper {
+        overflow-x: hidden;
+    }
+
+    /* 1. Main Layout: Sidebar and Content Wrapper */
+    #sidebar-wrapper {
+        margin-left: -250px;
+    }
+
+    #wrapper.toggled #sidebar-wrapper {
+        margin-left: 0;
+    }
+
+    #page-content-wrapper {
+        width: 100%;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #wrapper.toggled #page-content-wrapper {
+        position: static;
+        margin-right: 0;
+    }
+
+    /* 2. Dashboard Header */
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .dashboard-header h1 {
+        margin-bottom: 1rem;
+        font-size: 1.8rem;
+    }
+
+    .dashboard-header > div {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .dashboard-header > div .btn {
+        margin-bottom: 0.5rem;
+        width: 100%;
+    }
+    
+    .dashboard-header > div .btn:last-child {
+        margin-bottom: 0;
+    }
+
+    /* 3. Stat Cards */
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+
+    .stat-card h3 {
+        font-size: 1.8rem;
+    }
+    .stat-card h5 {
+        font-size: 0.8rem;
+    }
+
+    /* 4. Charts and Maps */
+    .chart-container,
+    .card.shadow-sm {
+        padding: 15px;
+    }
+
+    #nearbyRecipientsMap, #nearbyDonorsMap {
+        height: 250px !important;
+    }
+}

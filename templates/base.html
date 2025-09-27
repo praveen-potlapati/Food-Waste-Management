@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Food Saver{% endblock %}</title>
+
+    <!-- CSS Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoapify/geocoder-autocomplete@2/styles/minimal.css" />
+
+    <!-- Your Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    {# This block is where the entire content of either layout_public.html or layout_app.html will be injected. #}
+    {% block body %}{% endblock %}
+
+
+    <!-- ===================================================================== -->
+    <!-- SUPPORT WIDGETS (WHATSAPP & CHATBOT) -->
+    <!-- This block will only render if the user is NOT an admin, or is not logged in. -->
+    <!-- ===================================================================== -->
+    {% if not session.is_admin %}
+
+    <!-- WhatsApp Floating Icon -->
+    <!-- <a href="https://wa.me/9963577793?text=Hai%20FoodSaver!" class="whatsapp-float" target="_blank">
+            <i class="fab fa-whatsapp my-float"></i>
+        </a> -->
+
+    <script src="https://cdn.botpress.cloud/webchat/v3.2/inject.js" defer></script>
+    <script src="https://files.bpcontent.cloud/2025/09/09/17/20250909170121-NG3F394M.js" defer></script>
+
+    {% endif %}
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LIBRARIES -->
+    <!-- ===================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@geoapify/geocoder-autocomplete@2/dist/geoapify-autocomplete.min.js"></script>
+
+    <!-- Your Custom Global JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+
+</html>

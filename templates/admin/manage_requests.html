@@ -1,0 +1,385 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Manage All Requests{% endblock %}
+
+{% block content %}
+<style>
+    /* Enhanced table styling */
+    .table-responsive {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+        background: white;
+    }
+
+    .table {
+        margin-bottom: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table thead th {
+        background: linear-gradient(135deg, #2b2d42 0%, #3a0ca3 100%) !important;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        padding: 1rem 0.75rem;
+        border: none;
+        vertical-align: middle;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .table tbody td {
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+        transition: all 0.2s ease;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .table-hover tbody tr {
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(67, 97, 238, 0.05);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Emergency request styling */
+    .table-danger {
+        background-color: rgba(231, 74, 59, 0.05) !important;
+        border-left: 4px solid #e74a3b;
+    }
+
+    .table-danger:hover {
+        background-color: rgba(231, 74, 59, 0.1) !important;
+    }
+
+    /* Enhanced badge styling */
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 600;
+        font-size: 0.8em;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .bg-danger {
+        background: linear-gradient(135deg, #e74a3b 0%, #be2617 100%) !important;
+        animation: pulse 2s infinite;
+    }
+
+    .bg-info {
+        background: linear-gradient(135deg, #36b9cc 0%, #1cc88a 100%) !important;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(231, 74, 59, 0.4);
+        }
+
+        70% {
+            box-shadow: 0 0 0 6px rgba(231, 74, 59, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(231, 74, 59, 0);
+        }
+    }
+
+    /* Button enhancements */
+    .btn-group .btn {
+        border-radius: 6px;
+        margin: 0 2px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        font-size: 0.8rem;
+        padding: 0.35rem 0.65rem;
+    }
+
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+        border: none;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #ffa200 0%, #ff8c00 100%);
+        border: none;
+        color: #212529;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #e74a3b 0%, #be2617 100%);
+        border: none;
+    }
+
+    /* Pagination styling */
+    .pagination {
+        margin-bottom: 0;
+    }
+
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+        border-color: #4361ee;
+        color: white;
+    }
+
+    .page-link {
+        color: #4361ee;
+        border-radius: 6px;
+        margin: 0 3px;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease;
+    }
+
+    .page-link:hover {
+        background-color: rgba(67, 97, 238, 0.1);
+        border-color: #4361ee;
+        color: #3a0ca3;
+    }
+
+    /* Header styling */
+    h2 {
+        color: #2b2d42;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    p {
+        color: #5a5c69;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    /* Empty state styling */
+    .text-center {
+        padding: 2rem;
+        color: #858796;
+    }
+
+    /* Text styling enhancements */
+    strong {
+        color: #2b2d42;
+        font-weight: 600;
+    }
+
+    em {
+        color: #4361ee;
+        font-style: italic;
+    }
+
+    .text-muted {
+        color: #858796 !important;
+    }
+
+    /* Animation for table rows */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .table tbody tr {
+        animation: fadeIn 0.4s ease forwards;
+    }
+
+    .table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+    .table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+    .table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+    .table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+    .table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+    .table tbody tr:nth-child(6) { animation-delay: 0.3s; }
+    .table tbody tr:nth-child(7) { animation-delay: 0.35s; }
+    .table tbody tr:nth-child(8) { animation-delay: 0.4s; }
+    .table tbody tr:nth-child(9) { animation-delay: 0.45s; }
+    .table tbody tr:nth-child(10) { animation-delay: 0.5s; }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .table-responsive {
+            border-radius: 8px;
+        }
+        
+        .table thead th {
+            font-size: 0.75rem;
+            padding: 0.75rem 0.5rem;
+        }
+        
+        .table tbody td {
+            padding: 0.75rem 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-group .btn {
+            margin: 2px 0;
+            display: block;
+            width: 100%;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-1">Manage All Food Requests</h2>
+        <p class="text-muted mb-0">Review, approve, and manage all incoming requests from recipients. Emergency requests are highlighted in red.</p>
+    </div>
+    <div class="d-flex">
+        <div class="input-group input-group-sm" style="width: 200px;">
+            <input type="text" class="form-control" placeholder="Search requests..." id="requestSearch">
+            <button class="btn btn-outline-secondary" type="button">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Recipient</th>
+                <th>Donation Item</th>
+                <th>Donor</th>
+                <th>Date Requested</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr class="{% if req.is_emergency %}table-danger{% endif %}">
+                <td>
+                    <strong>{{ req.recipient_name }}</strong>
+                    {% if req.is_emergency %}<span class="badge bg-danger ms-2">EMERGENCY</span>{% endif %}
+                </td>
+                <td>
+                    <em>"{{ req.food_name }}"</em>
+                    {% if req.is_emergency %}<br><small class="text-muted">Details: {{ req.donation_description }}</small>{% endif %}
+                </td>
+                <td>{{ req.donor_name }}</td>
+                <td>{{ req.requested_at.strftime('%d %b %Y, %H:%M') }}</td>
+                <td>
+                    <span class="badge rounded-pill {% if req.status == 'approved' or req.status == 'completed' %}bg-success{% elif req.status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                        {{ req.status|capitalize }}
+                    </span>
+                </td>
+                <td class="text-end">
+                    {% if req.status == 'pending' %}
+                        <div class="btn-group">
+                            <a href="{{ url_for('admin_approve_request', request_id=req.id) }}" class="btn btn-sm btn-success">Approve</a>
+                            
+                            <!-- THE FIX: This is now a button that triggers the modal -->
+                            <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#rejectionModal-Request-{{ req.id }}">
+                                Reject
+                            </button>
+
+                            {% if req.is_emergency %}
+                            <a href="{{ url_for('admin_fulfill_request', request_id=req.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Confirm you are fulfilling this emergency request?');">Fulfill Now</a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <span class="text-muted small">Actioned</span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            <!-- This line includes the generic modal and passes it the necessary context -->
+            {% set item = req %}
+            {% set item_type = 'Request' %}
+            {% include 'admin/rejection_modal.html' %}
+
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center py-4">No requests found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+
+<!-- Pagination Controls -->
+{% if requests %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for(request.endpoint, page=page-1) }}">
+                <i class="fas fa-chevron-left me-1"></i> Previous
+            </a>
+        </li>
+        {% for p in range(1, total_pages + 1) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for(request.endpoint, page=p) }}">{{ p }}</a>
+        </li>
+        {% endfor %}
+        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for(request.endpoint, page=page+1) }}">
+                Next <i class="fas fa-chevron-right ms-1"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality
+        const requestSearch = document.getElementById('requestSearch');
+        const requestRows = document.querySelectorAll('.request-row');
+        
+        if (requestSearch) {
+            requestSearch.addEventListener('input', function() {
+                const searchValue = this.value.toLowerCase();
+                
+                requestRows.forEach(row => {
+                    const recipient = row.querySelector('.fw-medium').textContent.toLowerCase();
+                    const foodName = row.querySelector('.text-primary').textContent.toLowerCase();
+                    const donor = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                    
+                    const matches = recipient.includes(searchValue) || 
+                                  foodName.includes(searchValue) || 
+                                  donor.includes(searchValue);
+                    
+                    if (matches) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Add animation to table rows
+        requestRows.forEach((row, index) => {
+            row.style.opacity = '0';
+            row.style.transform = 'translateY(10px)';
+            row.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            
+            setTimeout(() => {
+                row.style.opacity = '1';
+                row.style.transform = 'translateY(0)';
+            }, index * 50);
+        });
+    });
+</script>
+{% endblock %}

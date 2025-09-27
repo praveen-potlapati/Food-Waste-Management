@@ -1,0 +1,341 @@
+{% extends "layout_public.html" %}
+
+{% block title %}About Us - FoodSaver{% endblock %}
+
+{% block content %}
+<div class="pt-5"> <!-- Padding to clear the fixed navbar -->
+    
+    <!-- Hero Section -->
+    <div class="hero-section-about py-5" 
+     style="background: url('{{ url_for('static', filename='images/donatioin.jpg') }}') no-repeat center center/cover; min-height: 100vh;">
+    <div class="container text-center py-5">
+        <h1 class="display-4 fw-bold text-white mb-3">Fighting Hunger, Reducing Waste</h1>
+        <p class="lead mx-auto text-white" style="max-width: 800px;">
+            FoodSaver connects surplus food with people in need, creating sustainable communities 
+            while reducing environmental impact. Every meal shared is a step toward a better world.
+        </p>
+    </div>
+</div>
+
+
+    <div class="container py-5">
+        
+        <!-- Our Story / Mission Section -->
+        <div class="row mb-5 align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4">Our Story</h1>
+                <p class="lead text-muted">A simple idea with a powerful impact.</p>
+                <p>FoodSaver began with a simple observation: perfectly good food was going to waste in our communities while, just blocks away, individuals and families were struggling with food insecurity. We saw a disconnect—a gap that technology could bridge.</p>
+                <p>We believe that surplus is not waste. It's an opportunity. An opportunity to nourish a neighbor, to support a local shelter, and to build a more sustainable and compassionate community. This belief is the reason we started. Our mission is to leverage technology to create a seamless, trustworthy, and efficient network that turns potential food waste into vital nourishment.</p>
+            </div>
+            <div class="col-lg-6">
+                <!-- Relative image path -->
+                <img src="{{ url_for('static', filename='images/donatioin.jpg') }}" alt="Community illustration" class="img-fluid rounded shadow-lg">
+            </div>
+        </div>
+
+        <hr class="my-5">
+
+        <!-- The Journey of Food Waste Management Section -->
+        <div class="row mb-5">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold">The Journey of Food Waste Management</h2>
+                <p class="lead text-muted">Understanding the process from surplus to sustenance</p>
+            </div>
+            
+            <!-- Timeline of Food Waste Management -->
+            <div class="col-12">
+                <div class="journey-timeline">
+                    <!-- Step 1 -->
+                    <div class="timeline-step">
+                        <div class="timeline-icon">
+                            <i class="fas fa-store fa-2x"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>1. Food Surplus Identification</h4>
+                            <p>Restaurants, grocery stores, and events identify surplus food that would otherwise go to waste but is still perfectly safe for consumption.</p>
+                            <!-- <img src="" alt="Surplus food identification" class="img-fluid rounded mt-3"> -->
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="timeline-step">
+                        <div class="timeline-icon">
+                            <i class="fas fa-mobile-alt fa-2x"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>2. Listing on FoodSaver Platform</h4>
+                            <p>Partners quickly create listings on our platform with details about available food, quantity, and pickup time window.</p>
+                            <!-- <img src="{{ url_for('static', filename='images/listing-food.jpg') }}" alt="Listing food on platform" class="img-fluid rounded mt-3"> -->
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3 -->
+                    <div class="timeline-step">
+                        <div class="timeline-icon">
+                            <i class="fas fa-bell fa-2x"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>3. Alerting Recipients</h4>
+                            <p>Nearby shelters, charities, and individuals receive notifications about available food donations in their area.</p>
+                            <!-- <img src="{{ url_for('static', filename='images/alert-recipients.jpg') }}" alt="Alerting recipients" class="img-fluid rounded mt-3"> -->
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4 -->
+                    <div class="timeline-step">
+                        <div class="timeline-icon">
+                            <i class="fas fa-truck fa-2x"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>4. Efficient Logistics</h4>
+                            <p>Our system coordinates pickup and delivery through volunteers, partner services, or self-pickup options.</p>
+                            <!-- <img src="{{ url_for('static', filename='images/food-transport.jpg') }}" alt="Food transportation" class="img-fluid rounded mt-3"> -->
+                        </div>
+                    </div>
+                    
+                    <!-- Step 5 -->
+                    <div class="timeline-step">
+                        <div class="timeline-icon">
+                            <i class="fas fa-utensils fa-2x"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>5. Distribution to Those in Need</h4>
+                            <p>Food is distributed to community members, shelters, and organizations that serve vulnerable populations.</p>
+                            <!-- <img src="{{ url_for('static', filename='images/food-distribution.jpg') }}" alt="Food distribution" class="img-fluid rounded mt-3"> -->
+                        </div>
+                    </div>
+                    
+                    <!-- Step 6 -->
+                    <div class="timeline-step">
+                        <div class="timeline-icon">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>6. Impact Tracking & Reporting</h4>
+                            <p>We measure and report on the environmental and social impact of each donation, creating transparency for all stakeholders.</p>
+                            <!-- <img src="{{ url_for('static', filename='images/impact-tracking.jpg') }}" alt="Impact tracking" class="img-fluid rounded mt-3"> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Why Food Donation Matters Section -->
+        <div class="row mb-5">
+            <div class="col-12 text-center mb-4">
+                <h2 class="display-5 fw-bold">Why Food Donation Matters</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle bg-success mb-3 mx-auto">
+                            <i class="fas fa-heart fa-2x text-white"></i>
+                        </div>
+                        <h4 class="card-title">Social Impact</h4>
+                        <p class="card-text">1 in 9 people struggle with hunger while 40% of food goes to waste. Your donations directly support food-insecure families.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle bg-info mb-3 mx-auto">
+                            <i class="fas fa-leaf fa-2x text-white"></i>
+                        </div>
+                        <h4 class="card-title">Environmental Benefits</h4>
+                        <p class="card-text">Food waste in landfills produces methane, a greenhouse gas 25x more potent than CO₂. Donating reduces your carbon footprint.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-circle bg-warning mb-3 mx-auto">
+                            <i class="fas fa-hand-holding-usd fa-2x text-white"></i>
+                        </div>
+                        <h4 class="card-title">Economic Value</h4>
+                        <p class="card-text">Businesses can receive tax benefits for donations, while communities save on waste management and social services costs.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- DYNAMIC STATISTICS SECTION -->
+        <!-- ===================================================================== -->
+        <!-- <div class="row mb-5 py-4 bg-light rounded-3">
+            <div class="col-12 text-center mb-4">
+                <h3>Our Impact in Numbers</h3>
+            </div>
+            <div class="col-md-3 col-6 text-center"> -->
+                <!-- Data will come from the 'about_stats' variable -->
+                <!-- <h2 class="text-success display-4 fw-bold" data-target="{{ about_stats.meals_donated }}">0</h2>
+                <p>Meals Donated</p>
+            </div>
+            <div class="col-md-3 col-6 text-center">
+                <h2 class="text-success display-4 fw-bold" data-target="{{ about_stats.co2_saved }}">0</h2>
+                <p>Lbs of CO₂ Saved</p>
+            </div>
+            <div class="col-md-3 col-6 text-center">
+                <h2 class="text-success display-4 fw-bold" data-target="{{ about_stats.partners }}">0</h2>
+                <p>Community Partners</p>
+            </div>
+            <div class="col-md-3 col-6 text-center">
+                <h2 class="text-success display-4 fw-bold" data-target="{{ about_stats.active_users }}">0</h2>
+                <p>Active Users</p>
+            </div>
+        </div> -->
+<!-- In templates/public/about.html -->
+
+<!-- Add a unique ID to this container div -->
+<div id="about-stats-container" class="row mb-5 py-4 bg-light rounded-3">
+    <!-- <div class="col-12 text-center mb-4">
+        <h3>Our Impact in Numbers</h3>
+    </div> -->
+    <!-- ... your four stat columns ... -->
+</div>
+        <!-- How It Works Section -->
+        <div id="how-it-works" class="row mb-5">
+            <!-- Content remains the same -->
+        </div>
+        
+        <!-- Final Call to Action -->
+        <div class="row mb-5">
+            <div class="col-12 text-center py-5 bg-success bg-opacity-10 rounded-3">
+                <h2 class="mb-4">Ready to Make a Difference?</h2>
+                <a href="{{ url_for('register') }}" class="btn btn-success btn-lg px-5">Get Started</a>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+    /* Hero Section for About Page */
+    .hero-section-about {
+        background: linear-gradient(rgba(32, 31, 31, 0.053), rgba(1, 1, 1, 0.642)), 
+                    url("{{ url_for('static', filename='images/about-hero.jpg') }}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+    }
+    
+    /* Journey Timeline Styles */
+    .journey-timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+    
+    .journey-timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(to bottom, var(--success), var(--primary));
+        transform: translateX(-50%);
+        border-radius: 10px;
+    }
+    
+    .timeline-step {
+        display: flex;
+        margin-bottom: 40px;
+        position: relative;
+        width: 100%;
+    }
+    
+    .timeline-icon {
+        width: 70px;
+        height: 70px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 0 4px white, 0 4px 15px rgba(0,0,0,0.1);
+        color: var(--primary);
+        z-index: 2;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .timeline-content {
+        width: 45%;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        position: relative;
+    }
+    
+    .timeline-step:nth-child(odd) .timeline-content {
+        margin-left: auto;
+        margin-right: 0;
+    }
+    
+    .timeline-step:nth-child(even) .timeline-content {
+        margin-right: auto;
+        margin-left: 0;
+    }
+    
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .journey-timeline::before {
+            left: 30px;
+        }
+        
+        .timeline-icon {
+            left: 30px;
+        }
+        
+        .timeline-content {
+            width: calc(100% - 80px);
+            margin-left: 80px !important;
+            margin-right: 0 !important;
+        }
+    }
+</style>
+
+<script>
+    // Animation for counter statistics
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('[data-target]');
+        const speed = 200; // The lower the slower
+        
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const count = +counter.innerText;
+            const increment = Math.ceil(target / speed);
+            
+            if (count < target) {
+                counter.innerText = Math.ceil(count + increment);
+                setTimeout(updateCount, 1);
+            } else {
+                counter.innerText = target.toLocaleString();
+            }
+            
+            function updateCount() {
+                const current = +counter.innerText;
+                if (current < target) {
+                    counter.innerText = Math.ceil(current + increment);
+                    setTimeout(updateCount, 1);
+                } else {
+                    counter.innerText = target.toLocaleString();
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

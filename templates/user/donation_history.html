@@ -1,0 +1,297 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Donation History{% endblock %}
+
+{% block content %}
+<style>
+    /* Paste the exact same <style> block from your request_history.html here */
+    /* It's better to move this to style.css for best practice */
+    @keyframes fadeIn { /* ... */ }
+    .request-row { /* ... */ }
+    /* etc. */
+</style>
+<style>
+    /* Animation and interactive styles */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+        100% { transform: scale(1); }
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    
+    .request-row {
+        animation: fadeIn 0.5s ease-out;
+        transition: all 0.3s ease;
+    }
+    
+    .request-row:hover {
+        background-color: rgba(0, 123, 255, 0.05) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .badge {
+        transition: all 0.3s ease;
+        font-size: 0.85em;
+        padding: 0.5em 0.8em;
+    }
+    
+    .btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        border-radius: 100%;
+        transform: scale(1, 1) translate(-50%);
+        transform-origin: 50% 50%;
+    }
+    
+    .btn:hover:after {
+        animation: ripple 1s ease-out;
+    }
+    
+    @keyframes ripple {
+        0% {
+            transform: scale(0, 0);
+            opacity: 1;
+        }
+        20% {
+            transform: scale(25, 25);
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+            transform: scale(40, 40);
+        }
+    }
+    
+    .table-hover tbody tr {
+        cursor: pointer;
+    }
+    
+    .status-cell {
+        position: relative;
+    }
+    
+    .tooltip-inner {
+        max-width: 250px;
+        text-align: left;
+    }
+    
+    .empty-state {
+        animation: pulse 2s infinite ease-in-out;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        border: 2px solid #dee2e6;
+        border-radius: 20px;
+        padding: 0.25rem 1rem;
+        background: white;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-btn:hover, .filter-btn.active {
+        border-color: #0d6efd;
+        background-color: #0d6efd;
+        color: white;
+    }
+    
+    .search-box {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+    
+    .search-box input {
+        border-radius: 20px;
+        padding-left: 2.5rem;
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    /* Shake animation for cancel button */
+    .btn-outline-danger:hover {
+        animation: shake 0.5s;
+    }
+</style>
+
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Donation History</h2>
+        <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Filter and Search Section -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Filter Donations</h5>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Donations</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="approved">Approved</button>
+                <button class="filter-btn" data-filter="collected">Collected</button>
+                <button class="filter-btn" data-filter="cancelled">Cancelled</button>
+            </div>
+            
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="donationSearch" class="form-control" placeholder="Search by food name...">
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Image</th>
+                            <th>Food Item</th>
+                            <th>Date Listed</th>
+                            <th>Status</th>
+                            <th>Requests</th>
+                            <th>Feedback</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donationsTable">
+                        {% for donation in donations %}
+                        <tr class="donation-row" data-status="{{ donation.status }}" data-food-name="{{ donation.food_name|lower }}">
+                            <td>
+                                {% if donation.image_filename %}
+                                <img src="{{ url_for('uploaded_donation_file', filename=donation.image_filename) }}" alt="{{ donation.food_name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                {% else %}
+                                <div style="width: 60px; height: 60px; background-color: #f0f0f0; border-radius: 8px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-image text-muted"></i></div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ donation.food_name }}</strong></td>
+                            <td>{{ donation.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                <span class="badge rounded-pill {% if donation.status == 'approved' or donation.status == 'collected' %}bg-success{% elif donation.status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ donation.status|capitalize }}
+                                </span>
+                                {% if donation.status == 'cancelled' and donation.rejection_reason %}
+                                <div class="text-muted small mt-1" data-bs-toggle="tooltip" title="{{ donation.rejection_reason }}"><i class="fas fa-info-circle me-1"></i> See Reason</div>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge rounded-pill bg-primary">{{ donation.request_count }}</span></td>
+                            <td>
+                                {% if donation.feedback_count > 0 %}
+                                <a href="{{ url_for('donation_feedback', donation_id=donation.id) }}" class="btn btn-sm btn-info">{{ donation.feedback_count }} Review(s)</a>
+                                {% else %}
+                                <span class="text-muted small">None yet</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('donation_details', donation_id=donation.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i> View</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 empty-state">
+                                <i class="fas fa-box-open display-4 text-muted mb-3"></i>
+                                <p class="mb-0">You haven't made any donations yet.</p>
+                                <a href="{{ url_for('new_donation') }}" class="btn btn-success mt-3"><i class="fas fa-plus me-2"></i>Make Your First Donation</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Filter functionality
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const donationRows = document.querySelectorAll('.donation-row');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.getAttribute('data-filter');
+            
+            donationRows.forEach(row => {
+                if (filter === 'all' || row.getAttribute('data-status') === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('donationSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchText = this.value.toLowerCase().trim();
+            donationRows.forEach(row => {
+                const foodName = row.getAttribute('data-food-name');
+                if (foodName.includes(searchText)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Add animation to table rows on load
+    donationRows.forEach((row, index) => {
+        row.style.animationDelay = `${index * 0.05}s`;
+    });
+});
+</script>
+{% endblock %}

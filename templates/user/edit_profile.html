@@ -1,0 +1,240 @@
+{% extends "layout_app.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+{% if 'donor' not in session.roles or 'recipient' not in session.roles %}
+<div class="alert alert-info" role="alert">
+    <h4 class="alert-heading">Activate a New Role!</h4>
+    <p>To become a <strong>Donor</strong> or <strong>Recipient</strong>, check the desired box in the "Active Roles" section below and click "Save Changes".</p>
+</div>
+{% endif %}
+
+<h2>Edit Profile</h2>
+<p>Keep your information up-to-date to ensure smooth connections on the platform.</p>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <!-- Profile Picture Display & Upload -->
+                    {% if user.profile_pic_filename %}
+                    <img src="{{ url_for('uploaded_profile_pic', filename=user.profile_pic_filename) }}" class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;" alt="Profile Picture">
+                    {% else %}
+                    <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px;"><i class="fas fa-user fa-3x"></i></div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="profile_pic" class="form-label">Update Picture</label>
+                        <input class="form-control form-control-sm" type="file" id="profile_pic" name="profile_pic" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <!-- Personal Info -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.full_name or user.username }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number" value="{{ user.phone_number or '' }}">
+                        </div>
+                    </div>
+
+                    <!-- ========================================================== -->
+                    <!-- THE FIX IS HERE: Restoring the missing address fields -->
+                    <!-- ========================================================== -->
+                    <h5 class="mt-3">Location Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="country" class="form-label">Country</label>
+                            <select class="form-select" id="country" name="country_iso" required></select>
+                            <input type="hidden" name="country_name" id="country_name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="state" class="form-label">State</label>
+                            <select class="form-select" id="state" name="state_iso" required></select>
+                            <input type="hidden" name="state_name" id="state_name">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <select class="form-select" id="city" name="city" required></select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pincode" class="form-label">Pincode</label>
+                            <input type="text" class="form-control" id="pincode" name="pincode" value="{{ user.pincode or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Street Address / Landmark</label>
+                        <textarea class="form-control" id="address" name="address" rows="2" required>{{ user.address or '' }}</textarea>
+                    </div>
+
+                    <!-- Roles -->
+                    <div class="mb-3">
+                        <label class="form-label">Active Roles</label>
+                         <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="donor" id="role_donor" name="roles" {% if 'donor' in user.roles %}checked{% endif %}>
+                            <label class="form-check-label" for="role_donor"><strong>Donor</strong></label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="recipient" id="role_recipient" name="roles" {% if 'recipient' in user.roles %}checked{% endif %}>
+                            <label class="form-check-label" for="role_recipient"><strong>Recipient</strong></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                <div>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a href="{{ url_for('profile') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+                <a href="{{ url_for('change_password') }}" class="btn btn-outline-danger">Change Password</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const apiKey = "U0VJQldGNTF0NHRHUzBXdmJXMjRscWRXWU1qV2M2N2RYaEQwVk9vRA=="; // Your API Key
+        const headers = { "X-CSCAPI-KEY": apiKey };
+
+        const countrySelect = document.getElementById('country');
+        const stateSelect = document.getElementById('state');
+        const citySelect = document.getElementById('city');
+
+        // Hidden inputs to store full names for the backend
+        const countryNameInput = document.getElementById('country_name');
+        const stateNameInput = document.getElementById('state_name');
+
+        // Current values from database (passed by Flask/Jinja)
+        const currentCountryName = "{{ user.country or '' }}";
+        const currentStateName = "{{ user.state or '' }}";
+        const currentCityName = "{{ user.city or '' }}";
+
+        let countriesData = [];
+        let statesData = [];
+
+        // --- 1. Fetch all countries and populate the dropdown ---
+        fetch('https://api.countrystatecity.in/v1/countries', { headers })
+            .then(response => response.json())
+            .then(countries => {
+                countriesData = countries;
+                countrySelect.innerHTML = '<option value="">Select Country</option>';
+                let selectedCountryISO = null;
+
+                countries.forEach(country => {
+                    const option = document.createElement('option');
+                    option.value = country.iso2;
+                    option.textContent = country.name;
+                    countrySelect.appendChild(option);
+
+                    // If this country's name matches the user's saved country, select it and store its ISO code
+                    if (country.name === currentCountryName) {
+                        option.selected = true;
+                        selectedCountryISO = country.iso2;
+                    }
+                });
+
+                // If a country was pre-selected, automatically trigger the loading of states for it
+                if (selectedCountryISO) {
+                    loadStates(selectedCountryISO);
+                    countryNameInput.value = currentCountryName;
+                }
+            })
+            .catch(error => console.error('Error fetching countries:', error));
+
+        // --- 2. Function to load states for a given country ---
+        function loadStates(countryCode) {
+            stateSelect.innerHTML = '<option value="">Loading States...</option>';
+            fetch(`https://api.countrystatecity.in/v1/countries/${countryCode}/states`, { headers })
+                .then(response => response.json())
+                .then(states => {
+                    statesData = states;
+                    stateSelect.innerHTML = '<option value="">Select State</option>';
+                    let selectedStateISO = null;
+
+                    states.forEach(state => {
+                        const option = document.createElement('option');
+                        option.value = state.iso2;
+                        option.textContent = state.name;
+                        stateSelect.appendChild(option);
+
+                        // If this state's name matches the user's saved state, select it
+                        if (state.name === currentStateName) {
+                            option.selected = true;
+                            selectedStateISO = state.iso2;
+                        }
+                    });
+
+                    // If a state was pre-selected, automatically trigger the loading of cities
+                    if (selectedStateISO) {
+                        loadCities(countryCode, selectedStateISO);
+                        stateNameInput.value = currentStateName;
+                    }
+                })
+                .catch(error => console.error('Error fetching states:', error));
+        }
+
+        // --- 3. Function to load cities for a given state ---
+        function loadCities(countryCode, stateCode) {
+            citySelect.innerHTML = '<option value="">Loading Cities...</option>';
+            fetch(`https://api.countrystatecity.in/v1/countries/${countryCode}/states/${stateCode}/cities`, { headers })
+                .then(response => response.json())
+                .then(cities => {
+                    citySelect.innerHTML = '<option value="">Select City</option>';
+                    if (cities.length === 0) {
+                        citySelect.innerHTML = '<option value="">No cities found</option>';
+                        return;
+                    }
+                    cities.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city.name;
+                        option.textContent = city.name;
+                        citySelect.appendChild(option);
+
+                        // If this city's name matches the user's saved city, select it
+                        if (city.name === currentCityName) {
+                            option.selected = true;
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching cities:', error));
+        }
+
+        // --- 4. Add Event Listeners for user interaction ---
+        countrySelect.addEventListener('change', function () {
+            const countryCode = this.value;
+            const selectedOption = this.options[this.selectedIndex];
+            countryNameInput.value = selectedOption ? selectedOption.textContent : '';
+
+            stateSelect.innerHTML = '<option value="">Select State</option>';
+            citySelect.innerHTML = '<option value="">Select City</option>';
+
+            if (countryCode) {
+                loadStates(countryCode);
+            }
+        });
+
+        stateSelect.addEventListener('change', function () {
+            const countryCode = countrySelect.value;
+            const stateCode = this.value;
+            const selectedOption = this.options[this.selectedIndex];
+            stateNameInput.value = selectedOption ? selectedOption.textContent : '';
+
+            citySelect.innerHTML = '<option value="">Select City</option>';
+
+            if (stateCode) {
+                loadCities(countryCode, stateCode);
+            }
+        });
+    });
+</script>
+
+{% endblock %}
